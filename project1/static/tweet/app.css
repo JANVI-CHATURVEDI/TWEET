@@ -86,7 +86,6 @@
 .topbar .search { width: min(100%, 490px); justify-self: center; }
 .topbar .search input:placeholder-shown:not(:focus) ~ kbd { display: block; }
 
-/* Timeline */
 .home-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
 .inside .home-title h1 { margin: 0; display: flex; align-items: start; }
 .home-title h1 svg { width: 22px; margin: -5px 0 0 3px; fill: none; stroke: var(--marker); stroke-width: 3.2; stroke-linecap: round; }
@@ -165,7 +164,6 @@
 .inside .reactions [aria-pressed=true] .i-repost { color: #239366; }
 .inside .post-body .media { margin-top: 12px; min-height: 70px; border-radius: 15px; max-height: 470px; }
 
-/* Discovery */
 .discover { overflow-wrap: anywhere; }
 .discover section { padding-block: 22px; border-bottom: 1px solid var(--divider); }
 .discover h2 { margin: 0 0 13px; font-size: 1.15rem; }
@@ -219,13 +217,13 @@
 .inside .author span { min-width: 0; overflow-wrap: anywhere; }
 .tools .icon { width: 18px; }
 .inside .compose input[type=file] { font-size: .9rem; }
+.compose-error { padding:10px 12px; border:1px solid currentColor; border-radius:10px; }
 .inside .compose.drag { outline: 2px dashed var(--link); }
 .thumbnail { width: 100px; height: 100px; object-fit: cover; border-radius: 16px; }
 .inside .media { max-width: 100%; cursor: zoom-in; }
 dialog { border: 0; padding: 12px; border-radius: 16px; background: var(--bg); }
 dialog::backdrop { background: #000b; }
 dialog img { max-width: 85vw; max-height: 80vh; display: block; }
-/* Keep the body and actions aligned with the author at every viewport. */
 #comments { scroll-margin-top:calc(var(--bar) + 20px); }
 #comments > form { margin:0 0 6px; }
 #comments .row input { min-width:0; flex:1; }
@@ -334,17 +332,20 @@ dialog img { max-width: 85vw; max-height: 80vh; display: block; }
 @media (max-width: 760px) {
   .inside { --bar: 59px; --avatar: 39px; --offset: 50px; }
   .frame,.workspace { width: min(92%,650px); display: flex; }
+  .topbar .frame { column-gap: 12px; }
   .workspace { display: block; padding: 19px 0 calc(85px + env(safe-area-inset-bottom)); }
-  .topbar .brand { font-size: 1.65rem; }
+  .topbar .brand { font-size: clamp(1.45rem,6.3vw,1.65rem); gap: 4px; }
   .topbar .search { display: none; }
-  .utilities { margin-left: auto; gap: 3px; }
-  .topbar .avatar { width: 31px; height: 31px; }
+  .utilities { margin-left: auto; gap: 2px; }
+  .utilities .round { width: 44px; height: 44px; }
+  .topbar .avatar { width: 32px; height: 32px; }
   .inside .topbar .menu-switch { display: flex; }
   .sidebar { position: static; }
   .sidebar nav { display: none; }
   .sidebar nav.open {
     display: grid; position: fixed; left: auto; right: 4%; top: calc(var(--bar) + 4px);
     padding: 10px; z-index: 9; width: min(92%,340px); border: 1px solid var(--divider);
+    max-height: calc(100dvh - var(--bar) - 16px); overflow-y: auto; overscroll-behavior: contain;
     background: var(--bg); box-shadow: var(--shadow); border-radius: 18px;
   }
   .sidebar nav span { display: inline; }
@@ -402,17 +403,31 @@ dialog img { max-width: 85vw; max-height: 80vh; display: block; }
   .inside .post .reactions .spacer { min-width: 0; }
   .inside .auth .panel { padding: 22px 8px; }
 }
+@media (max-width: 440px) {
+  /* The first group of links is always available in the bottom dock. */
+  .sidebar nav.open > a:has(~ hr),.sidebar nav.open > hr { display: none; }
+  .sidebar nav.open {
+    grid-template-columns: minmax(0,1fr);
+    width: min(92%,296px);
+    top: calc(var(--bar) + 8px);
+    padding: 10px 10px 12px;
+    gap: 2px;
+    box-shadow: var(--menu-shadow);
+    max-height: calc(100dvh - var(--bar) - 75px - env(safe-area-inset-bottom));
+  }
+  .sidebar nav a { padding-inline: 12px; gap: 12px; font-size: .94rem; min-height: 44px; }
+  .sidebar nav a .icon { width: 20px; height: 20px; }
+  .sidebar nav .btn { margin-top: 8px; }
+  .topbar .menu-switch[aria-expanded=true] { background: var(--subtle); }
+}
 @media (max-width: 380px) {
   .post .byline small { display: none; }
   .quick-actions button[type=button] { width: 31px; }
   .inside .post .reactions { gap: 6px; }
-  .topbar .frame { gap: 4px; }
-  .utilities .round { width: 32px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .inside *, .inside *::before, .inside *::after { transition: none !important; }
 }
-/* Account, composition, and empty states */
 html:has(.inside) { scrollbar-width: thin; scrollbar-color: #909bad88 transparent; }
 .inside .empty { border: 0; background: var(--subtle); padding: 44px 20px; margin: 22px 0; border-radius: 18px; }
 .inside .empty .icon { width: 34px; height: 34px; color: var(--link); stroke-width: 1.55; }
@@ -636,7 +651,6 @@ dialog img { object-fit: contain; }
 [data-theme=dark] .spark-box h2 { color: #b0ccff; }
 [data-theme=dark] .spark-box .btn { color: #111b36; background: #fff; }
 
-/* Secondary screens share a return control and compact navigation rows. */
 .inside .column .back {
   display:inline-flex; align-items:center; gap:8px; width:fit-content;
   min-height:38px; padding:7px 14px 7px 11px; border-radius:24px; margin:0;
@@ -670,7 +684,6 @@ dialog img { object-fit: contain; }
 .inside .column .author .byline:has(.demo-label) { grid-template-columns:minmax(0,auto) auto auto; }
 .author .byline:has(.demo-label) small { grid-row:2; }
 .inside .column .author .byline .demo-label { font-size:.68rem; padding:2px 6px; width:fit-content; margin-left:6px; }
-/* Keep message metadata and controls outside the body text flow. */
 .chat-person { padding:0 0 16px; border-bottom:1px solid var(--divider); }
 .chat-person .author { width:fit-content; max-width:100%; }
 #conversation { margin:12px 0 20px; }
@@ -684,7 +697,6 @@ dialog img { object-fit: contain; }
 .chat-attach { flex:1; min-width:0; gap:7px; color:var(--link); cursor:pointer; }
 .inside .chat-attach input[type=file] { flex:1; background:transparent; border:0; padding:0; min-width:0; font-size:.8rem; color:var(--quiet); }
 .inside .chat-attach input::file-selector-button { font:inherit; font-weight:600; color:var(--link); border:0; cursor:pointer; background:transparent; padding:5px 4px 5px 0; }
-/* List items for notifications and settings. */
 .notice-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 10px; align-items:center; padding:16px 4px; border-bottom:1px solid var(--divider); }
 .notice-row .author { grid-column:1; }
 .notice-row .notice-action { grid-column:1; margin-left:calc(var(--avatar) + 11px); overflow-wrap:anywhere; }

@@ -2,7 +2,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 import cloudinary
-from decouple import config, Csv
+from decouple import config
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 ROOT_URLCONF = "project1.urls"

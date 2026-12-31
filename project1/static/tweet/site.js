@@ -1,4 +1,3 @@
-// Landing and account pages share this script, including after logout or deletion.
 function dismissNotice(element) {
   setTimeout(() => element.remove(), 1000);
 }
@@ -53,9 +52,32 @@ function toggleMenu(open) {
   nav.classList.toggle("open", open);
 }
 
-menuButton?.addEventListener("click", () => toggleMenu(!nav.classList.contains("open")));
+if (menuButton && nav) {
+  const compact = matchMedia("(max-width: 440px)");
+  const controls = themeButton.parentElement;
+  const appearance = document.createElement("div");
+  appearance.className = "menu-appearance";
+  appearance.textContent = "Appearance";
+
+  function placeTheme() {
+    if (compact.matches) {
+      nav.prepend(appearance);
+      appearance.append(themeButton);
+    } else {
+      controls.prepend(themeButton);
+      appearance.remove();
+    }
+  }
+  placeTheme();
+  compact.addEventListener("change", placeTheme);
+  menuButton.addEventListener("click", event => {
+    const open = !nav.classList.contains("open");
+    toggleMenu(open);
+    if (open && !event.detail) nav.querySelector("a,button")?.focus({preventScroll: true});
+  });
+}
 document.addEventListener("click", event => {
-  if (menuButton && !menuButton.contains(event.target)) toggleMenu(false);
+  if (menuButton && !menuButton.contains(event.target) && !themeButton.contains(event.target)) toggleMenu(false);
   for (const menu of document.querySelectorAll(".options[open]")) {
     if (!menu.contains(event.target)) menu.open = false;
   }

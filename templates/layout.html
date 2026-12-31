@@ -38,6 +38,7 @@
       {% include "brand.html" %}
       <nav id="navigation" aria-label="Main">
         <a href="{% url 'explore' %}" {% if explore %}aria-current="page"{% endif %}>Explore</a>
+        {% if page == 'landing' %}<a href="#features">Inside Tweet</a>{% endif %}
         {% if page == 'landing' or not user.is_authenticated %}
           <a href="{% url 'landing' %}#how">How it works</a>
           <a href="{% url 'landing' %}#faq">FAQ</a>

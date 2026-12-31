@@ -9,7 +9,7 @@ from django.views.decorators.http import require_POST
 
 from .forms import CommentForm
 from .models import Bookmark, Choice, Comment, CreatorTopic, Follow, Like, PostWatch, Report, Tweet, Vote
-from .selectors import following, people, replies, timeline, visible
+from .selectors import people, replies, timeline, visible
 from .services import back, notify, object_id
 
 

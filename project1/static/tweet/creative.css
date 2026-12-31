@@ -83,6 +83,10 @@
 .resource-link strong { color:var(--link); font-weight:600; }
 .long-article { padding:18px 0; overflow-wrap:anywhere; }
 .inside .post-body .article-body p { white-space:normal; line-height:1.72; font-size:1.04rem; margin:0 0 1em; }
+@media (max-width:600px) {
+  .inside .article-post :is(.post-body, .reactions) { margin-left:0; }
+  .article-post .long-article { padding-top:24px; }
+}
 
 .creator-summary p { color:var(--quiet); }
 .interest-row { padding:12px 2px; border-bottom:1px solid var(--divider); }

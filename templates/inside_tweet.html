@@ -1,0 +1,134 @@
+{% load static %}
+<section id="features" class="inside-tweet" aria-labelledby="features-title">
+  <h2 id="features-title">Inside <em>Tweet</em><svg viewBox="0 0 52 53" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M6 25 12 4m9 29 22-21m-13 35 17-2"/></svg></h2>
+  <div class="feature-picker" aria-label="Try a Tweet feature" hidden>
+    <button aria-controls="feature-gallery">{% include "icon.html" with icon="photo" %}Gallery</button>
+    <button aria-controls="feature-spark">{% include "icon.html" with icon="spark" %}Daily Spark</button>
+    <button aria-controls="feature-unsaid">{% include "icon.html" with icon="feather" %}Unsaid</button>
+    <button aria-controls="feature-series">{% include "icon.html" with icon="bell" %}Series</button>
+    <button aria-controls="feature-studio">{% include "icon.html" with icon="edit" %}Studio</button>
+    <button aria-controls="feature-together">{% include "icon.html" with icon="group" %}Together</button>
+  </div>
+
+  <article class="scene" id="feature-gallery">
+    <div class="scene-copy">
+      <h3>One place.<br> Two <em>moods.</em></h3>
+      <p>Put two photos in a post and let people slide between them. Drag across Maya’s lighthouse to watch the sun go down.</p>
+      <a class="btn" href="{% url 'explore' %}?feed=gallery">Explore gallery {% include "icon.html" with icon="arrow" %}</a>
+    </div>
+    <div class="scene-art">
+      <div class="paper art-print">
+        <div class="light-table">
+          <img src="{% static 'tweet/samples/dusk.svg' %}" alt="A lighthouse under a violet night sky">
+          <img src="{% static 'tweet/samples/dawn.svg' %}" alt="The same lighthouse at sunrise">
+          <span aria-hidden="true"><svg viewBox="0 0 28 28" width="26" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"><path d="m10 9-5 5 5 5m8-10 5 5-5 5"/></svg></span>
+          <input type="range" aria-label="Compare dawn and dusk" value="50" hidden>
+        </div>
+        <div class="byline"><img src="{% static 'tweet/samples/face-0.svg' %}" alt="">@mayaink <span>One lighthouse, two shifts.</span></div>
+      </div>
+      <svg class="sun-decal" viewBox="0 0 116 116" aria-hidden="true" stroke="#14151d" stroke-width="3.2" fill="none" stroke-linejoin="round" stroke-linecap="round">
+        <path fill="#ffdb43" d="M58 3l10 19 19-12-1 22 22-1-12 18 17 10-19 10 12 19-21-2 1 22-18-12-10 17-11-18-19 11 2-21-22 1 12-19L3 58l18-10L9 29l22 2-1-22 18 13Z"/>
+        <circle cx="58" cy="58" r="34" fill="#ffe673"/>
+        <path d="M46 48v7m23-7v7M44 64q13 19 28 0"/>
+      </svg>
+    </div>
+  </article>
+
+  <article class="scene" id="feature-spark">
+    <div class="scene-copy">
+      <h3>Same question.<br> Different <em>lives.</em></h3>
+      <p>Answer a new prompt every day. In Parallel Lives, see your answer alongside someone else’s.</p>
+      <a class="btn" href="{% url 'spark' %}">Join Daily Spark {% include "icon.html" with icon="arrow" %}</a>
+      <a href="{% url 'parallel' %}">Parallel Lives {% include "icon.html" with icon="arrow" %}</a>
+    </div>
+    <div class="scene-art">
+      <div class="paper prompt-print">
+        <div>
+          <b>{% include "icon.html" with icon="spark" %} Today’s spark</b>
+          <em>{{ spark }}</em>
+        </div>
+        <div class="pair-preview" hidden>
+          <b>What made you smile today?</b>
+          <p><span class="portrait pink"></span>The bus driver waited for me.</p>
+          <p><span class="portrait blue"></span>Someone waved thanks as they got on my bus.</p>
+        </div>
+        <button type="button" hidden>See a sample pair</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="scene" id="feature-unsaid">
+    <div class="scene-copy">
+      <h3>Leave your<br> name <em>out.</em></h3>
+      <p>Share an anonymous note. If a reader asks to connect, your handles stay hidden from each other until you both agree.</p>
+      <a class="btn" href="{% url 'unsaid' %}">Open Unsaid {% include "icon.html" with icon="arrow" %}</a>
+    </div>
+    <div class="scene-art">
+      <div class="paper secret-note">
+        <b>{% include "icon.html" with icon="feather" %} Anonymous</b>
+        <p>I still take the long way home so I can finish the song.</p>
+        <button type="button" class="relate-demo" aria-label="Relate to this sample note" aria-pressed="false" hidden>{% include "icon.html" with icon="heart" %} <span>I relate</span></button>
+      </div>
+    </div>
+  </article>
+
+  <article class="scene" id="feature-series">
+    <div class="scene-copy">
+      <h3>Stick around<br> for <em>part two.</em></h3>
+      <p>Follow a single post as it grows. When the author adds a chapter, it lands in your Updates inbox.</p>
+      <a class="btn" href="{% url 'updates' %}">Open updates {% include "icon.html" with icon="arrow" %}</a>
+    </div>
+    <div class="scene-art">
+      <div class="paper series-print">
+        <b><span class="portrait pink"></span>Ava’s sunset diary</b>
+        <div class="series-photo snapshot palms" role="img" aria-label="Palm trees in the Los Angeles sunset"></div>
+        <p aria-live="polite">Day 1 · Chasing the last light in LA.</p>
+        <button type="button" hidden>Next update {% include "icon.html" with icon="arrow" %}</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="scene" id="feature-studio">
+    <div class="scene-copy">
+      <h3>Show your<br> <em>process.</em></h3>
+      <p>Give your projects a home on your profile. Share code, link a repository or credit the post that inspired you.</p>
+      <a class="btn" href="{% url 'studio' %}">Visit Studio {% include "icon.html" with icon="arrow" %}</a>
+    </div>
+    <div class="scene-art">
+      <div class="paper studio-print">
+        <b><span aria-hidden="true"></span>Flower study</b>
+        <img src="{% static 'tweet/samples/bloom.svg' %}" alt="Blue daisies on a cream background">
+        <pre hidden><code><strong>.petal</strong> {
+  background: <i>#295eb3</i>;
+  border-radius: <i>50%</i>;
+  rotate: <i>60deg</i>;
+}</code></pre>
+        <button type="button" hidden>View CSS</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="scene" id="feature-together">
+    <div class="scene-copy">
+      <h3>Keep the<br> good <em>stuff.</em></h3>
+      <p>Collect favorite posts on a shared board with friends. Start a group chat to plan what you’ll make next.</p>
+      <a class="btn" href="{% url 'boards' %}">Shared boards {% include "icon.html" with icon="arrow" %}</a>
+      <a href="{% url 'groups' %}">Group chats {% include "icon.html" with icon="arrow" %}</a>
+    </div>
+    <div class="scene-art">
+      <div class="paper mood-print">
+        <b>{% include "icon.html" with icon="bookmark" %} Sunday colors<span class="portrait gold"></span><span class="portrait pink"></span><span class="portrait blue"></span></b>
+        <div class="board-preview">
+          <img src="{% static 'tweet/samples/orange.svg' %}" alt="Citrus illustration">
+          <img src="{% static 'tweet/samples/print.svg' %}" alt="Colorful arches">
+          <img src="{% static 'tweet/samples/coffee.svg' %}" alt="Illustrated coffee cup">
+        </div>
+        <div class="chat-preview" hidden>
+          <p><span class="portrait pink"></span>Can we use those colors for the poster?</p>
+          <p><span class="portrait blue"></span>I’ll bring the paints!</p>
+        </div>
+        <button type="button" hidden>See group chat</button>
+      </div>
+    </div>
+  </article>
+</section>

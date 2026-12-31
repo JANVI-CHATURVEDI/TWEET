@@ -1,4 +1,3 @@
-/* The seven-day prompt is a larger version of the illustrated Home card. */
 .home-extras { display: none; }
 .updates-shortcut,.edition-title,.spark-actions,.past-prompt,.prompt-art span,.watch-button {
   display: flex; gap: 8px; align-items: center;

@@ -2,6 +2,8 @@ import os
 import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 from csp.constants import SELF, NONE, NONCE
+from decouple import Csv
+
 from .base import *
 
 DEBUG = False

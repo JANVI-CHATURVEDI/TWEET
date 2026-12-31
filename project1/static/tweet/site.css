@@ -192,7 +192,7 @@ summary::-webkit-details-marker { display: none; }
     border-radius: 20px;
     box-shadow: var(--shadow);
   }
-  nav a,nav button { display: block; width: 100%; padding: 12px; text-align: left; }
+  nav a,nav form button { display: block; width: 100%; padding: 12px; text-align: left; }
   .brand { font-size: 1.75rem; gap: 4px; }
   footer { gap: 16px; flex-wrap: wrap; }
 }
@@ -207,11 +207,51 @@ summary::-webkit-details-marker { display: none; }
   .cta .btn { font-size: .92rem; height: 49px; padding: 0 18px; gap: 8px; }
   footer span { flex-basis: 100%; }
 }
+@media (max-width: 440px) {
+  .nav-wrap .brand { font-size: 1.5rem; }
+  .actions .round { width: 44px; height: 44px; }
+  .actions .small { padding-inline: 12px; }
+  .actions > .theme-switch,.utilities > .theme-switch { display: none; }
+  .site-header nav.open { max-height: calc(100dvh - 88px); overflow-y: auto; }
+}
+.menu-appearance {
+  display: grid;
+  grid-template-columns: 20px minmax(0,1fr) max-content;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 12px;
+  padding: 3px 6px 12px 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--divider,var(--line));
+  font-size: .94rem;
+  font-weight: 550;
+  letter-spacing: -.025em;
+}
+.menu-appearance::before {
+  content: "";
+  justify-self: center;
+  width: 18px;
+  aspect-ratio: 1;
+  border: 1.75px solid;
+  border-radius: 50%;
+  background: linear-gradient(90deg,currentColor 50%,transparent 50%);
+}
+.menu-appearance .theme-switch {
+  --segment-size: 32px;
+  width: max-content;
+  padding: 3px;
+  background: var(--subtle);
+}
+.menu-appearance .theme-switch::before {
+  inset: 3px auto auto 3px;
+  background: var(--bg);
+  box-shadow: 0 1px 4px #10182826;
+}
+.menu-appearance .theme-switch .icon { width: 17px; height: 17px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* Public timelines and conversation pages */
 .column {
   width: min(92%, 710px);
   margin: clamp(24px, 5vh, 70px) auto 90px;
@@ -280,7 +320,6 @@ blockquote { background: var(--subtle); border-radius: 16px; margin: 24px 0; pad
 .danger,.errorlist { color: var(--danger); }
 .destructive { color: white; background: #bb2546; }
 
-/* Account and editing forms */
 .auth { position: relative; width: min(100%, 1140px); margin: 30px auto 85px; display: grid; place-items: center; }
 .auth::before, .auth::after {
   content: "";

@@ -1,5 +1,5 @@
 {% load tweet_tags %}
-<article class="post">
+<article class="post{% if tweet.article and in_conversation %} article-post{% endif %}">
   <header class="row">
     {% include "shell/person.html" with person=tweet.user %}
     <a class="timestamp" href="{% url 'tweet_detail' tweet.pk %}" title="{{ tweet.publish_at|date:'M j, Y, H:i' }} UTC"><time datetime="{{ tweet.publish_at|date:'c' }}">{{ tweet.publish_at|date:"M j" }}</time>{% if tweet.edited %} · edited{% endif %}</a>

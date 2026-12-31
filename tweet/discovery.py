@@ -1,11 +1,10 @@
 from datetime import timedelta
 
-from django.contrib.auth.decorators import login_required
 from django.contrib.postgres.search import SearchQuery, SearchVector
 from django.core import signing
 from django.core.paginator import Paginator
 from django.db import connection
-from django.db.models import Case, Count, Exists, F, OuterRef, Q, Value, When
+from django.db.models import Case, Count, Exists, F, OuterRef, Q, When
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone

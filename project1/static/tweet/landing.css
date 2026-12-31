@@ -11,7 +11,8 @@
   line-height: .98;
   letter-spacing: -.083em;
 }
-.intro em { display: inline-block; position: relative; font-size: 1.09em; letter-spacing: -.04em; }
+.intro em { display: inline-block; position: relative; font-size: 1.09em; letter-spacing: -.04em; color: #285cf4; }
+[data-theme=dark] .intro em { color: #8bb3ff; }
 .intro em svg { position: absolute; width: 95%; left: 3%; top: 96%; height: .18em; color: var(--marker); }
 .intro p {
   font-size: clamp(18px,1.4vw,22px);
@@ -34,19 +35,37 @@
   stroke-linejoin: round;
   overflow: visible;
 }
-.orb { position: absolute; width: 7%; aspect-ratio: 1; }
+.orb { position: absolute; width: 8.5%; aspect-ratio: 1; }
+.orb .portrait {
+  outline: clamp(3px,.42vw,7px) solid white;
+  box-shadow: 0 8px 18px #10143626;
+}
+.one .portrait,.four .portrait { border-radius: 18%; }
+.one::after,.four::after {
+  content: "";
+  position: absolute;
+  top: -11%;
+  left: 18%;
+  width: 62%;
+  height: 20%;
+  background: repeating-linear-gradient(90deg,#ffc357bd 0 2px,#ffd885d9 2px 5px);
+  clip-path: polygon(0 0,100% 0,96% 25%,100% 50%,96% 75%,100% 100%,0 100%,4% 75%,0 50%,4% 25%);
+  rotate: -18deg;
+}
+.four::after { background: repeating-linear-gradient(0deg,#ffa5bcbf 0 3px,#ffc0d4de 3px 6px); rotate: 17deg; }
+.orbit .daisy { width: 55%; left: -29%; bottom: -14%; transform: rotate(-13deg); color: var(--sticker-ink); stroke-width: 3.5; }
 .orb .portrait {
   width: 100%;
   height: 100%;
   transform: rotate(var(--angle));
-  animation: bob 6s ease-in-out infinite alternate;
 }
+.two .portrait,.three .portrait { animation: bob 4s ease-in-out infinite alternate; }
 @keyframes bob { to { translate: 0 -7px; } }
-.one { left: 12.4%; top: 14%; --angle: -10deg; }
-.two { right: 12%; top: 12%; width: 7.6%; --angle: 9deg; }
-.three { left: 17%; bottom: 16%; width: 6.2%; --angle: 9deg; }
-.four { right: 16%; bottom: 14%; width: 6.6%; --angle: -8deg; }
-.two .portrait,.three .portrait { animation-delay: -3s; }
+.one { left: 11.5%; top: 13%; --angle: -10deg; }
+.two { right: 13%; top: 12%; width: 8.5%; --angle: 9deg; }
+.three { left: 17%; bottom: 12%; width: 7.5%; --angle: 9deg; }
+.four { right: 14%; bottom: 11%; width: 7.5%; --angle: 9deg; }
+.three .portrait { animation-delay: -3s; }
 .orbit .rays { width: 46%; top: -25%; left: -30%; stroke-width: 5; transform: rotate(-12deg); }
 .four .rays { left: 91%; top: 5%; transform: scaleX(-1) rotate(-27deg); }
 .orbit .love { width: 56%; right: -27%; top: -12%; transform: rotate(13deg); color: var(--sticker-ink); }
@@ -133,7 +152,7 @@
 .sample-tweet { background: #bdf2db; }
 .sample-tweet img.portrait { background: white; padding: 5px; }
 .sample-tweet .notes { width: 35%; color: #145957; transform: rotate(8deg); }
-.showcase:not(.is-moving) .sample-tweet { display: none; }
+.showcase:not(.is-moving) .sample:nth-child(n+6) { display: none; }
 .sample:nth-child(5) { --tilt:10deg; --offset: 24%; }
 :is(.sample-mia,.sample-noah,.sample-tweet) { color: var(--sticker-ink); border-color: #0000000a; }
 .showcase:not(.is-moving) .sample:hover { transform: translateY(calc(var(--offset) - 12px)) rotate(0); z-index: 1; }
@@ -144,11 +163,14 @@
 :is(.sample-mia,.sample-noah,.sample-tweet) p { margin-bottom: 56px; font-weight: 600; font-size: clamp(18px,1.65vw,26px); line-height: 1.18; letter-spacing: -.04em; }
 .snapshot { aspect-ratio: 1.38; border-radius: 14px; background-image: url("moments.jpg"); background-size: 203% auto; }
 .pup { background-position: 100% 9%; }
-.sample svg { bottom: 7%; right: 12%; stroke-width: 4; }
+.sample > svg { bottom: 7%; right: 12%; stroke-width: 4; }
+.sample svg.icon { position: static; width: 1.75em; height: 1.75em; }
+.snapshot.shifts { background: url("samples/dusk.svg") center / cover; }
+.snapshot.shifts::before { content: ""; display:block; height:100%; border-radius:inherit; background:url("samples/dawn.svg") center / cover; clip-path:inset(0 50% 0 0); }
 .smile { width: 28%; transform: rotate(12deg); }
 .squiggle { width: 45%; color: #7441d8; }
 /* Superimpose the samples in a single grid cell. The tallest sets the row height. */
-.showcase.is-moving { padding: 12px 0 clamp(48px, 7vw, 116px); }
+.showcase.is-moving { padding: 12px 0 0; }
 .is-moving .fan {
   width: min(100%, 2000px);
   display: grid;
@@ -229,5 +251,5 @@
 @media (max-width: 350px) {
   .loop { left: 37%; }
   .hero .btn { padding: 0 12px; font-size: .86rem; }
-  .hero .i-compass { display: none; }
+  .hero .i-home { display: none; }
 }

@@ -77,8 +77,8 @@
   const guide = document.querySelector('.faq-guide');
   const guideBird = guide.querySelector('.play-bird');
   const questions = [...document.querySelectorAll('.answer-list details')];
-  const labels = ['?', '@', '', '✎', '#'];
-  const shades = ['#ffe45d', '#ffbbd4', '#71f4ad', '#d7c8ff', '#87dbff'];
+  const labels = ['?', '@', '', '✎', '…', '#'];
+  const shades = ['#ffe45d', '#ffbbd4', '#71f4ad', '#d7c8ff', '#ffc7a8', '#87dbff'];
   function respond(index) {
     guide.style.setProperty('--bubble', shades[index]);
     guide.querySelector('text').textContent = labels[index];

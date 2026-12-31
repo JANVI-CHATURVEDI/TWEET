@@ -1,7 +1,7 @@
 """Visibility rules shared by timelines, details, notifications and the API."""
 from allauth.account.models import EmailAddress
 from django.contrib.auth.models import User
-from django.db.models import Count, Exists, F, IntegerField, OuterRef, Prefetch, Q, Subquery, Value
+from django.db.models import Count, Exists, F, IntegerField, OuterRef, Prefetch, Q, Subquery
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 

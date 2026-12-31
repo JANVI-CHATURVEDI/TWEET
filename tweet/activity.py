@@ -6,13 +6,12 @@ from django.db import transaction
 from django.db.models import Case, Exists, OuterRef, Q, Value, When
 from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from .events import ping
 from .forms import Picture
-from .models import Alert, Conversation, Follow, Message
+from .models import Conversation, Follow, Message
 from .selectors import excluded_ids, people, unread_updates, visible
 from .services import notify, object_id
 

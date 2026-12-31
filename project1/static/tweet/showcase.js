@@ -11,7 +11,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const wrap = (n, length) => ((n % length) + length) % length;
   let cards = originals.slice();
-  let position = Math.floor((cards.length - 1) / 2);
+  let position = 2; // Start with the dog in the middle.
   let stride, height, radius, edge;
   let frame, lastTime, lastScroll, boost = 0;
   let visible = false, paused = reduce.matches, hovering = false;

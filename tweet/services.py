@@ -1,5 +1,4 @@
 import re
-from django.contrib.auth.models import User
 from django.db import transaction
 from django.db.models.functions import Lower
 from django.http import Http404

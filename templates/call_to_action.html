@@ -4,5 +4,9 @@
   {% else %}
     <a class="btn" href="{% url 'register' %}">Join Tweet {% include "icon.html" with icon="arrow" %}</a>
   {% endif %}
-  <a class="btn secondary" href="{% url 'tweet_list' %}">{% include "icon.html" with icon="compass" %} Explore feed</a>
+  {% if user.is_authenticated %}
+    <a class="btn secondary" href="{% url 'tweet_list' %}">{% include "icon.html" with icon="home" %} My feed</a>
+  {% else %}
+    <a class="btn secondary" href="#features">{% include "icon.html" with icon="spark" %} Try it out</a>
+  {% endif %}
 </div>

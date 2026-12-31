@@ -1,5 +1,7 @@
 {% extends "layout.html" %}
+{% load static %}
 {% block title %}Compose{% endblock %}
+{% block styles %}<script defer src="{% static 'tweet/post-composer.js' %}"></script>{% endblock %}
 {% block content %}
 {% include "feed_link.html" %}
 <h1>{% if form.instance.pk %}Edit{% elif article_form %}Write{% elif studio_form %}{{ studio_form.instance.get_kind_display }}{% elif inspired %}Inspired{% elif original %}Quote{% else %}New{% endif %} <em>{% if article_form %}article{% else %}post{% endif %}</em></h1>
@@ -9,6 +11,7 @@
 {% endif %}
 <form method="post" enctype="multipart/form-data" class="box fields compose" data-autosave="{% if not form.instance.pk and not studio_form and not article_form %}{{ user.pk }}{% endif %}">
   {% csrf_token %}{{ form.non_field_errors }}
+  <p class="compose-error danger" data-compose-error role="alert" tabindex="-1" hidden></p>
   <div class="row between">
     <label for="id_text" class="row">{% include "avatar.html" with person=user %}@{{ user.username }}</label>
     <output data-counter="id_text" for="id_text"></output>

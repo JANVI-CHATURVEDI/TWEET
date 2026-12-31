@@ -1,5 +1,9 @@
 {% extends "layout.html" %}
+{% load static %}
 {% block title %}{% if explore %}Explore{% else %}Home{% endif %}{% endblock %}
+{% block styles %}
+  {% if user.is_authenticated and not explore %}<script defer src="{% static 'tweet/post-composer.js' %}"></script>{% endif %}
+{% endblock %}
 {% block content %}
 {% if user.is_authenticated and not explore %}
   {% include "shell/home_title.html" %}

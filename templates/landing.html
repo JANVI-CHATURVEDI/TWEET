@@ -5,6 +5,8 @@
   <link rel="stylesheet" href="{% static 'tweet/landing.css' %}">
   <link rel="stylesheet" href="{% static 'tweet/footer.css' %}">
   <link rel="stylesheet" href="{% static 'tweet/tour.css' %}">
+  <link rel="stylesheet" href="{% static 'tweet/inside-tweet.css' %}">
+  <script defer src="{% static 'tweet/inside-tweet.js' %}"></script>
   <script defer src="{% static 'tweet/footer.js' %}"></script>
   <script defer src="{% static 'tweet/showcase.js' %}"></script>
   <script defer src="{% static 'tweet/tour.js' %}"></script>
@@ -17,7 +19,7 @@
     <h1><span>Small posts.</span><br><span>Big <em>conversations.<svg viewBox="0 0 460 26" aria-hidden="true" preserveAspectRatio="none">
       <path d="M4 21Q163 -6 455 11Q340 7 297 9Q406 9 450 15Q202 8 10 25Z" fill="currentColor"/>
     </svg></em></span></h1>
-    <p>Share what’s on your mind, discover new voices,<br class="wide"> and find your people in 280 characters.</p>
+    <p>Share a thought, show what you’re making,<br class="wide"> or meet someone who gets it.</p>
     {% include "call_to_action.html" %}
   </div>
 </section>
@@ -30,8 +32,8 @@
       <div role="img" aria-label="Italian village by the sea" class="snapshot coast"></div>
     </article>
     <article class="sample sample-mia">
-      <div><span class="portrait pink"></span>Mia <span>@miamakes</span></div>
-      <p>Turns out the secret to getting unstuck was a walk and a really good playlist.</p>
+      <div>{% include "icon.html" with icon="feather" %} Unsaid <span>Anonymous</span></div>
+      <p>I went to a concert alone. By the encore, I had three new friends.</p>
       <svg class="squiggle" viewBox="0 0 160 55" aria-hidden="true">
         <path d="M3 38q40-53 39-21T78 19T107 23T145 18m-1 15 6-20-21 4"/>
       </svg>
@@ -42,27 +44,33 @@
       <div role="img" aria-label="Puppy in sunglasses" class="snapshot pup"></div>
     </article>
     <article class="sample sample-noah">
-      <div><span class="portrait blue"></span>Noah <span>@noahj</span></div>
-      <p>What’s one small thing that made you smile today?</p>
+      <div>{% include "icon.html" with icon="spark" %} Daily Spark <span>Today</span></div>
+      <p>{{ spark }}</p>
       <svg class="smile" viewBox="0 0 80 70" aria-hidden="true">
         <path d="M52 6C8-8-11 49 25 62S92 22 52 6M29 22l-2 7m20-5-2 7M18 36q9 23 34 7"/>
       </svg>
     </article>
     <article class="sample">
       <div><span class="portrait pink"></span>Ava <span>@avashoots</span></div>
-      <p>Last light in Los Angeles.</p>
+      <p>Day 12 of 30 sunsets in LA.</p>
       <div role="img" aria-label="Sunset behind palms" class="snapshot palms"></div>
     </article>
     <article class="sample sample-tweet">
-      <div><img class="portrait" src="{% static 'tweet/bird.svg' %}" alt="">Tweet <span>@tweet</span></div>
-      <p>If today had a soundtrack, what would be playing?</p>
+      <div><span class="portrait blue"></span>Noah <span>@noahj</span></div>
+      <p>Your sunset photos inspired my next song.</p>
       <svg class="notes" viewBox="0 0 108 74" aria-hidden="true">
         <path d="M35 55 29 18 77 5 82 43M32 28 77 15M34 55C32 41 5 52 12 65S39 66 34 55ZM82 43C78 32 54 41 58 52S86 55 82 43ZM92 18l5 -9m-2 18 9 -3M15 30l-9 -4"/>
       </svg>
     </article>
+    <article class="sample">
+      <div><img class="portrait" src="{% static 'tweet/samples/face-0.svg' %}" alt="">Maya <span>@mayaink</span></div>
+      <p>One lighthouse, two shifts.</p>
+      <div role="img" aria-label="Lighthouse at dawn and dusk" class="snapshot shifts"></div>
+    </article>
   </div>
 </section>
 
+{% include "inside_tweet.html" %}
 {% include "how_it_works.html" %}
 {% include "landing_faq.html" %}
 {% endblock %}

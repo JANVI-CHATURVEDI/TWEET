@@ -135,6 +135,7 @@ def compose(request, tweet_id=None):
     article_form = None
     if existing_article or (fresh and not studio_form and request.GET.get("format") == "article"):
         article_form = ArticleForm(request.POST if request.method == "POST" else None, instance=existing_article)
+        form.fields["text"].widget.attrs["placeholder"] = "Summarize your article in a sentence…"
     options = None
     if not root and (not instance or instance.kind == "post"):
         options = PublishOptions(
