@@ -5,6 +5,8 @@ Built with **Django (Python backend)**, **Tailwind CSS (frontend styling)**, and
 
 🔗 **Live Demo**: [tweet-hveo.onrender.com](https://tweet-hveo.onrender.com)  
 
+https://github.com/user-attachments/assets/59524eea-08e3-4afc-8426-da8a74f0a7d6
+
 ---
 
 ## 🚀 Features  
