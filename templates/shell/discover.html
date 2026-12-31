@@ -1,9 +1,12 @@
 <aside class="discover" aria-label="Discover">
-  <section class="spark-box">
+  {% if page != 'spark' %}<section class="spark-box">
     <h2>{% include "icon.html" with icon="spark" %} Daily Spark</h2>
     <p>{{ spark }}</p>
-    <a class="btn small" href="{% url 'tweet_create' %}?spark=1">Answer {% include "icon.html" with icon="arrow" %}</a>
-  </section>
+    <a class="btn small" href="{% url 'spark' %}">Join in {% include "icon.html" with icon="arrow" %}</a>
+  </section>{% endif %}
+  {% if page != 'updates' %}
+    <a class="updates-shortcut" href="{% url 'updates' %}">{% include "icon.html" with icon="bell" %} Post updates {% if new_updates %}<strong class="fresh">New</strong>{% endif %}{% include "icon.html" with icon="arrow" %}</a>
+  {% endif %}
   {% if trends %}
     <section class="topics">
       <div class="row between"><h2>Trending now</h2><a href="{% url 'explore' %}?feed=trending" aria-label="View trending posts">{% include "icon.html" with icon="arrow" %}</a></div>

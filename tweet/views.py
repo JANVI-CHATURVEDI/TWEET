@@ -14,7 +14,7 @@ from cloudinary.utils import private_download_url
 from .discovery import page_context
 from .images import local_image, local_response, store_image
 from .forms import CommentForm, Picture, TweetForm
-from .models import Attachment, Choice, Comment, Draft, Follow, Impression, Revision, Tag, Tweet
+from .models import Attachment, Choice, Comment, Draft, Follow, Impression, PostWatch, Revision, Tag, Tweet
 from .selectors import people, replies, timeline, visible
 from .services import mentions, notify, object_id
 
@@ -36,6 +36,9 @@ def profile_view(request, username):
         posts = posts.filter(user=owner)
         if tab == "media":
             posts = posts.exclude(photo__isnull=True).exclude(photo="")
+        elif tab == "series":
+            updates = visible(viewer).filter(kind="update", reposted_from_id=OuterRef("pk"))
+            posts = posts.filter(kind="post").filter(Exists(updates))
         if pinned:
             posts = posts.exclude(pk=pinned.pk)
     return render(request, "profile.html", {
@@ -186,13 +189,13 @@ def tweet_delete(request, tweet_id):
 
 
 @login_required
-def tweet_detail(request, pk):
+def tweet_detail(request, pk, update_form=None):
     user = request.user
     tweet = get_object_or_404(timeline(user), pk=pk)
     if tweet.user != user:
         Impression.objects.get_or_create(tweet=tweet, user=user, day=timezone.localdate())
     comments = replies(user).filter(tweet=tweet)
-    form = CommentForm(request.POST if request.method == "POST" else None)
+    form = CommentForm(request.POST if request.method == "POST" and update_form is None else None)
     if form.is_valid():
         parent = None
         if request.POST.get("parent"):
@@ -206,7 +209,15 @@ def tweet_detail(request, pk):
     comments = comments.select_related("user__profile").annotate(
         hearts=Count("likes"), liked=Exists(Comment.likes.through.objects.filter(comment_id=OuterRef("pk"), user=user))
     ).order_by("-pk")
+    updates = None
+    if tweet.kind == "post":
+        parts = visible(user).filter(reposted_from=tweet, kind="update").order_by("-publish_at", "-pk")
+        updates = Paginator(parts, 12).get_page(request.GET.get("updates"))
+        if tweet.watching and updates.number == 1 and updates.object_list:
+            newest = updates.object_list[0].publish_at
+            PostWatch.objects.filter(user=user, tweet=tweet, seen_at__lt=newest).update(seen_at=newest)
     return render(request, "tweet_detail.html", {
+        "updates": updates, "update_form": update_form,
         "tweet": tweet, "form": form, "comments": Paginator(comments, 30).get_page(request.GET.get("page")),
         "thread": timeline(user).filter(reposted_from=tweet, kind="thread").order_by("pk"),
         "likers": people(user).filter(like__tweet=tweet)[:50],

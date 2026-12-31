@@ -1,0 +1,34 @@
+{% extends "layout.html" %}
+{% block title %}Daily Spark{% endblock %}
+{% block content %}
+{% include "feed_link.html" %}
+<div class="edition-title"><h1>Daily <em>Spark</em></h1><span>{{ day|date:"F Y" }}</span></div>
+<div class="spark-week" role="group" aria-label="Past seven days">
+  {% for date in days %}<a href="?day={{ date|date:'Y-m-d' }}" aria-label="{{ date|date:'l, F j' }}{% if date == today %}, today{% endif %}" {% if date == day %}aria-current="date"{% endif %}>
+    <span>{{ date|date:"D" }}</span><strong>{{ date|date:"j" }}</strong>
+  </a>{% endfor %}
+</div>
+<section class="spark-studio">
+  <div class="prompt-art">
+    <span>{% include "icon.html" with icon="spark" %} {% if day == today %}Today’s prompt{% else %}{{ day|date:"F j" }}{% endif %}</span>
+    <h2>{{ prompt }}</h2>
+  </div>
+  {% if day == today %}
+    <form method="post" class="spark-answer">{% csrf_token %}
+      <input type="hidden" name="day" value="{{ day|date:'Y-m-d' }}">
+      {{ form.non_field_errors }}{{ form.answer.errors }}{{ form.audience.errors }}
+      <div class="write-line">{% include "avatar.html" with person=user %}{{ form.answer }}</div>
+      <div class="spark-actions">
+        <label class="audience">{{ form.audience }}{% include "icon.html" with icon="down" %}</label>
+        <output for="id_answer" data-counter="id_answer"></output>
+        <button class="btn small">Share answer</button>
+      </div>
+    </form>
+  {% else %}
+    <a class="past-prompt" href="{% url 'spark' %}">Answer today’s prompt {% include "icon.html" with icon="arrow" %}</a>
+  {% endif %}
+</section>
+<div class="row between spark-caption"><small>Answers include <b>#DailySpark</b></small><small>New prompt at 00:00 UTC</small></div>
+<h2>Community answers</h2>
+{% include "timeline.html" %}
+{% endblock %}

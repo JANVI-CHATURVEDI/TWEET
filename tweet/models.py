@@ -68,7 +68,7 @@ class Tweet(models.Model):
     tags = models.ManyToManyField(Tag, blank=True, related_name="tweets_tag_set")
     reposted_from = models.ForeignKey("self", on_delete=models.SET_NULL, null=True, blank=True, related_name="reposts")
     kind = models.CharField(max_length=8, default="post", choices=[
-        ("post", "Post"), ("repost", "Repost"), ("quote", "Quote"), ("thread", "Thread")
+        ("post", "Post"), ("repost", "Repost"), ("quote", "Quote"), ("thread", "Thread"), ("update", "Update")
     ])
 
     class Meta:
@@ -87,6 +87,15 @@ class Tweet(models.Model):
 
     def __str__(self):
         return f"{self.user.username}: {self.text[:20]}"
+
+
+class PostWatch(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    tweet = models.ForeignKey(Tweet, related_name="watchers", on_delete=models.CASCADE)
+    seen_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "tweet"], name="unique_post_watch")]
 
 
 class Comment(models.Model):

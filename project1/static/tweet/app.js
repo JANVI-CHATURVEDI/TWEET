@@ -62,15 +62,53 @@ document.addEventListener('click', async event => {
   }
   if (event.target.matches('img.media')) {
     event.preventDefault();
+    const photos = [...(event.target.closest('.media-grid')?.querySelectorAll('img.media') || [event.target])];
+    let index = photos.indexOf(event.target);
     const modal = document.createElement('dialog');
+    modal.className = 'gallery';
     modal.setAttribute('aria-label', 'Photo viewer');
     const close = document.createElement('button');
     close.textContent = 'Close';
     const enlarged = event.target.cloneNode();
     enlarged.classList.remove('media');
     for (const attribute of ['role', 'tabindex', 'aria-label']) enlarged.removeAttribute(attribute);
-    modal.append(close, enlarged);
-    modal.onclick = () => modal.close();
+    const controls = document.createElement('div');
+    controls.className = 'gallery-tools';
+    if (photos.length > 1) {
+      const count = document.createElement('output');
+      function show(step) {
+        index = (index + step + photos.length) % photos.length;
+        enlarged.src = photos[index].src;
+        enlarged.alt = photos[index].alt;
+        count.textContent = (index + 1) + ' / ' + photos.length;
+      }
+      function arrow(step, label) {
+        const button = document.createElement('button');
+        button.textContent = step === 1 ? '→' : '←';
+        button.setAttribute('aria-label', label);
+        button.onclick = () => show(step);
+        return button;
+      }
+      controls.append(arrow(-1, 'Previous photo'), count, arrow(1, 'Next photo'));
+      show(0);
+      modal.onkeydown = e => {
+        if (e.key === 'ArrowLeft') show(-1);
+        if (e.key === 'ArrowRight') show(1);
+      };
+      let start;
+      enlarged.onpointerdown = e => {
+        if (!e.isPrimary) return;
+        start = e.clientX;
+        enlarged.setPointerCapture(e.pointerId);
+      };
+      enlarged.onpointerup = e => {
+        if (e.isPrimary && Math.abs(e.clientX - start) > 40) show(e.clientX < start ? 1 : -1);
+      };
+      enlarged.draggable = false;
+    }
+    controls.append(close);
+    modal.append(enlarged, controls);
+    modal.onclick = e => { if (e.target === modal || e.target === close) modal.close(); };
     modal.onclose = () => modal.remove();
     document.body.append(modal);
     modal.showModal();

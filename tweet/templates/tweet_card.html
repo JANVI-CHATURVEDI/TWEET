@@ -7,6 +7,11 @@
       <details class="options">
         <summary class="round" aria-label="Tweet options">{% include "icon.html" with icon="more" %}</summary>
         <div>
+        {% if tweet.kind == 'post' %}
+          {% if tweet.user == user %}
+            <a href="{% url 'tweet_detail' tweet.pk %}#updates">{% include "icon.html" with icon="plus" %} Add update</a>
+          {% else %}{% include "shell/watch.html" %}{% endif %}
+        {% endif %}
         {% if tweet.user == user %}
           {% if tweet.kind != 'repost' %}<a href="{% url 'tweet_edit' tweet.pk %}">{% include "icon.html" with icon="edit" %} Edit post</a>{% endif %}
           <form method="post" action="{% url 'react' tweet.pk 'pin' %}">{% csrf_token %}<button>{% include "icon.html" with icon="pin" %} {% if user.profile.pinned_id == tweet.pk %}Unpin{% else %}Pin to profile{% endif %}</button></form>
@@ -26,14 +31,18 @@
   <div class="post-body">
     {% if tweet.mood %}<small>{{ tweet.get_mood_display }}</small>{% endif %}
     {% if tweet.kind != "repost" %}
+      {% if tweet.kind == "post" and page != "spark" and "#DailySpark" in tweet.text %}
+        <a class="spark-source" href="{% url 'spark' %}?day={{ tweet.publish_at|date:'Y-m-d' }}">{% include "icon.html" with icon="spark" %} {{ tweet.publish_at|prompt_for_post }}</a>
+      {% endif %}
       <p>{{ tweet.text|render_hashtags }}</p>
+      {% if tab == "series" %}<a class="link" href="{% url 'tweet_detail' tweet.pk %}#updates">Read updates →</a>{% endif %}
       {% if tweet.attachments.all %}<div class="media-grid">{% endif %}
       {% if tweet.photo %}<img class="media" src="{% url 'post_image' tweet.pk %}" alt="{{ tweet.alt|default:'Post photo' }}" loading="lazy">{% endif %}
       {% for file in tweet.attachments.all %}<img class="media" src="{% url 'post_image' tweet.pk file.pk %}" alt="{{ file.alt|default:'Post photo' }}" loading="lazy">{% endfor %}
       {% if tweet.attachments.all %}</div>{% endif %}
     {% endif %}
     {% if tweet.reposted_from %}
-      <a class="quote" href="{% url 'tweet_detail' tweet.reposted_from_id %}"><small>{{ tweet.get_kind_display }} · @{{ tweet.reposted_from.user.username }}</small>{{ tweet.reposted_from.text }}
+      <a class="quote" href="{% url 'tweet_detail' tweet.reposted_from_id %}{% if tweet.kind == 'update' %}#updates{% endif %}"><small>{{ tweet.get_kind_display }} · @{{ tweet.reposted_from.user.username }}</small>{{ tweet.reposted_from.text }}
         {% if tweet.reposted_from.photo %}<img class="media" src="{% url 'post_image' tweet.reposted_from_id %}" alt="{{ tweet.reposted_from.alt }}" loading="lazy">{% endif %}</a>
     {% endif %}
     {% if tweet.choices.all %}

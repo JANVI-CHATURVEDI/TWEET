@@ -4,6 +4,7 @@
 {% include "feed_link.html" %}
 <h1>Conversation</h1>
 {% include "tweet_card.html" %}
+{% if tweet.kind == 'post' %}{% include "shell/updates.html" %}{% endif %}
 {% if tweet.user == user %}
 <details class="box"><summary>Activity & edit history</summary>
 <p>{{ tweet.views.count }} daily impressions</p>

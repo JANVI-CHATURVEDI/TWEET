@@ -12,7 +12,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from .models import Follow, Impression, Tag, Tweet
-from .selectors import excluded_ids, following, people, timeline, visible
+from .selectors import excluded_ids, following, people, timeline, unread_updates, visible
 
 
 def page_context(request, posts, *, ranked=False):
@@ -55,6 +55,8 @@ def feed(request):
         mode = "new"
     posts = timeline(user, feed=True)
     data = discover(user)
+    if user.is_authenticated and not explore:
+        data["new_updates"] = unread_updates(user).exists()
     if explore and user.is_authenticated:
         data["topics"] = user.profile.topics.order_by("name")
     if query:

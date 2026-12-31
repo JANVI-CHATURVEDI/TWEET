@@ -1,5 +1,4 @@
 import re
-from contextlib import closing
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
@@ -53,16 +52,18 @@ class SignupTests(TestCase):
         user.profile.refresh_from_db()
         cover = profile_url(user.profile.cover)
         self.assertTrue(cover.startswith("/tweet/profile-image/"))
-        with closing(self.client.get(cover)) as response:
-            self.assertEqual(response.status_code, 200)
+        response = self.client.get(cover)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(b"".join(response.streaming_content).startswith(b"\x89PNG"))
         result = self.client.post("/tweet/tweet_create/", {
             "text": "My photos", "audience": "circle", "photo": [photo(), photo()]})
         self.assertEqual(result.status_code, 302)
         post = Tweet.objects.get(user=user)
         for suffix in ["", f"{post.attachments.get().pk}/"]:
             url = f"/tweet/media/{post.pk}/" + suffix
-            with closing(self.client.get(url)) as response:
-                self.assertEqual(response.status_code, 200)
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200)
+            self.assertTrue(b"".join(response.streaming_content).startswith(b"\x89PNG"))
             self.assertEqual(self.client_class().get(url).status_code, 404)
 
     @patch("tweet.images.cloud_ready", return_value=True)

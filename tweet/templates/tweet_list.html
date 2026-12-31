@@ -3,7 +3,10 @@
 {% block content %}
 {% if user.is_authenticated and not explore %}
   <div class="home-title">
-    <a class="mobile-spark" href="{% url 'tweet_create' %}?spark=1">{% include "icon.html" with icon="spark" %} Daily Spark</a>
+    <div class="home-extras">
+      <a class="mobile-spark" href="{% url 'spark' %}">{% include "icon.html" with icon="spark" %} Daily Spark</a>
+      <a class="mobile-spark{% if new_updates %} unread{% endif %}" href="{% url 'updates' %}">{% if new_updates %}New {% endif %}Updates</a>
+    </div>
     <h1>Home<svg viewBox="0 0 26 24" aria-hidden="true"><path d="M4 13 6 2m5 14L21 6m-6 15 9-1"/></svg></h1>
     {% include "shell/feeds.html" %}
   </div>

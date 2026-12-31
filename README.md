@@ -4,6 +4,10 @@ Tweet is a Django social app. The public landing page lives at `/` and the app l
 
 ## What you can do
 
+- Open **Daily Spark** at `/tweet/spark/` to answer a rotating daily question and browse past answers. Each day runs on UTC. Answers are ordinary audience-controlled posts tagged `#DailySpark`.
+- Use the **•••** menu on an original post to add a follow-up or follow another person's post. See the author's **Series** profile tab or visit `/tweet/updates/`. Follow-ups inherit the initial audience and require access to the original. Opening the latest series page marks that post caught up.
+- Browse a post's photo gallery by swiping or using the arrow keys. Escape closes the viewer.
+
 - Compose threads, polls, quotes and posts with images. Save text drafts, schedule a post in UTC or answer the Daily Spark.
 - Browse For You, Following, Latest and Trending. Search people, tags and posts. Follow topics and save posts to collections.
 - Use private profiles, follow requests, Circles, mute controls, blocks and Quiet Mode. Manage active sessions and enable an authenticator app with recovery codes.
@@ -61,6 +65,10 @@ python manage.py test tweet --noinput
 ```
 
 The optional `python manage.py test checks.browser` suite uses Playwright and Chromium. Set `BROWSER_CHANNEL=chrome` to use an existing Chrome installation. [GitHub Actions](.github/workflows/ci.yml) provisions PostgreSQL and runs both suites, the migration rehearsal, JavaScript syntax checks, Django deployment checks and static asset collection. The feed regression test permits at most ten queries for fifty posts.
+
+## Following posts
+
+Migration `0014_post_updates` adds a private watch table, one row per subscription. The web role should own the table on PostgreSQL. Home and Notifications check for new updates on page load. No per-follower alert jobs or additional paid services are needed.
 
 ## Render and PostgreSQL
 

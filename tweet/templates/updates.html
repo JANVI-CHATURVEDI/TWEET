@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+{% block title %}Post updates{% endblock %}
+{% block content %}
+{% include "feed_link.html" %}
+<div class="edition-title"><h1>Post <em>updates</em></h1></div>
+<div class="tabs">
+  <a href="?" {% if not mine %}aria-current="page"{% endif %}>Following</a>
+  <a href="?tab=mine" {% if mine %}aria-current="page"{% endif %}>My series</a>
+</div>
+{% for story in pages %}
+  <article class="update-card">
+    <div class="row between">
+      {% include "shell/person.html" with person=story.user %}
+      {% if not mine and story.latest and story.latest > story.seen %}<strong class="fresh">New update</strong>{% endif %}
+    </div>
+    <a class="update-preview" href="{% url 'tweet_detail' story.pk %}#updates">
+      <span>{{ story.text|truncatechars:105 }}</span>
+      {% if story.latest %}<b>{{ story.preview|truncatechars:180 }}</b><small class="timestamp"><time datetime="{{ story.latest|date:'c' }}">{{ story.latest|date:"M j, Y" }}</time></small>{% else %}<small>Waiting for the author’s first update</small>{% endif %}
+    </a>
+    <div class="row between">
+      <a class="link" href="{% url 'tweet_detail' story.pk %}#updates">{% if mine %}Add an update{% else %}View post{% endif %} →</a>
+      {% if not mine %}{% include "shell/watch.html" with tweet=story %}{% endif %}
+    </div>
+  </article>
+{% empty %}
+  <section class="series-empty">
+    {% include "icon.html" with icon="bell" %}
+    {% if mine %}
+    <h2>Tell the rest of the story</h2>
+    <p>Open the ••• menu on one of your posts and choose <b>Add update</b>. The original and its updates will stay together here.</p>
+    <a class="btn small" href="{% url 'profile' user.username %}">Find a post</a>
+    {% else %}
+    <h2>Curious what happens next?</h2>
+    <p>Choose <b>Follow post</b> in a post’s ••• menu to get the author’s updates here. You don’t have to follow their whole account.</p>
+    <a class="btn small" href="{% url 'explore' %}">Explore posts</a>
+    {% endif %}
+  </section>
+{% endfor %}
+{% include "social/pages.html" %}
+{% endblock %}

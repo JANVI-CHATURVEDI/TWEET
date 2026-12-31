@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from .forms import CommentForm
-from .models import Bookmark, Choice, Comment, Follow, Like, Report, Tweet, Vote
+from .models import Bookmark, Choice, Comment, Follow, Like, PostWatch, Report, Tweet, Vote
 from .selectors import following, people, replies, timeline, visible
 from .services import back, notify, object_id
 
@@ -46,6 +46,8 @@ def relationship(request, pk, action):
             relation.add(target)
         if action == "block":
             Follow.objects.filter(user__in=[user, target], target__in=[user, target]).delete()
+            PostWatch.objects.filter(user=user, tweet__user=target).delete()
+            PostWatch.objects.filter(user=target, tweet__user=user).delete()
             user.profile.circle.remove(target)
             target.profile.circle.remove(user)
             return redirect("settings")

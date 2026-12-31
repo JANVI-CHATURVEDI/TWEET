@@ -113,8 +113,12 @@ class BrowserTests(StaticLiveServerTestCase):
                 expect(page.locator("h1")).to_have_css("font-weight", "650")
                 page.locator('[name="login"]').fill(user.username)
                 page.locator('[name="password"]').fill("fixed-test-pass123")
-                page.locator("form.fields button.btn").first.click()
-                page.wait_for_url("**/tweet/")
+                # Let the signed-in page finish reading the test session before navigating away.
+                with page.expect_response("**/tweet/activity/") as activity:
+                    page.locator("form.fields button.btn").first.click()
+                    page.wait_for_url("**/tweet/")
+                self.assertEqual(activity.value.status, 200)
+                activity.value.finished()
                 home_heading_size = page.locator("h1").evaluate("(heading) => getComputedStyle(heading).fontSize")
                 page.goto(self.live_server_url + "/accounts/email/")
                 expect(page.get_by_role("heading", name="Email Addresses")).to_have_css("font-size", home_heading_size)
@@ -155,6 +159,7 @@ class BrowserTests(StaticLiveServerTestCase):
                 actions = post.locator(".options summary")
                 actions.click()
                 expect(post.get_by_role("button", name="Copy link")).to_be_visible()
+                expect(post.get_by_role("link", name="Add update")).to_be_visible()
                 page.keyboard.press("Escape")
                 expect(actions).to_be_focused()
                 expect(post.get_by_role("button", name="Day", exact=False)).to_be_visible()

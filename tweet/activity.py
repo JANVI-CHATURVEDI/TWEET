@@ -13,7 +13,7 @@ from django.views.decorators.http import require_POST
 from .events import ping
 from .forms import Picture
 from .models import Alert, Conversation, Follow, Message
-from .selectors import excluded_ids, people, visible
+from .selectors import excluded_ids, people, unread_updates, visible
 from .services import notify, object_id
 
 
@@ -37,6 +37,7 @@ def alerts(request):
         rows.update(read=True)
         return redirect("alerts")
     return render(request, "social/alerts.html", {
+        "new_updates": unread_updates(user).exists(),
         "alerts": Paginator(rows.select_related("actor__profile").order_by("-pk"), 30).get_page(request.GET.get("page")),
         "pending": Follow.objects.filter(target=user, accepted=False).select_related("user__profile"),
     })

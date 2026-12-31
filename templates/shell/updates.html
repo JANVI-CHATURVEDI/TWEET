@@ -1,0 +1,26 @@
+{% load tweet_tags %}
+<section id="updates" class="post-updates">
+  <div class="row between">
+    <h2>Updates{% if updates %} <small>{{ updates.paginator.count }}</small>{% endif %}</h2>
+    {% if tweet.user != user %}{% include "shell/watch.html" %}{% endif %}
+  </div>
+  {% if tweet.user == user %}
+    <form action="{% url 'add_update' tweet.pk %}" method="post" class="write-update">
+      {% csrf_token %}{{ update_form.text.errors }}
+      <textarea name="text" id="update-text" aria-label="Post update" rows="2" maxlength="280" placeholder="What happened next?" required>{{ update_form.text.value|default_if_none:'' }}</textarea>
+      <div class="row between">
+        <small>{{ tweet.get_audience_display }} · <output for="update-text" data-counter="update-text"></output></small>
+        <button class="btn small">Post update</button>
+      </div>
+    </form>
+  {% elif not updates %}<p class="muted">Follow this post to see what happens next in <a class="link" href="{% url 'updates' %}">Updates</a>.</p>{% endif %}
+  {% for part in updates %}
+    <article class="update-entry">
+      <a class="timestamp" href="{% url 'tweet_detail' part.pk %}"><time datetime="{{ part.publish_at|date:'c' }}">{{ part.publish_at|date:"M j, Y" }}</time></a>
+      <p>{{ part.text|render_hashtags }}</p>
+      <a class="link" href="{% url 'tweet_detail' part.pk %}">Open update →</a>
+    </article>
+  {% endfor %}
+  {% if updates.has_previous %}<a class="pill" href="{% querystring updates=updates.previous_page_number %}#updates">Newer</a>{% endif %}
+  {% if updates.has_next %}<a class="pill" href="{% querystring updates=updates.next_page_number %}#updates">Older</a>{% endif %}
+</section>

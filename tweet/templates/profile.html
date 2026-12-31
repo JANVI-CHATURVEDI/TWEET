@@ -34,6 +34,7 @@
 {% if allowed %}
   <div class="tabs">
     <a href="?tab=posts" {% if tab == 'posts' %}aria-current="page"{% endif %}>Posts</a>
+    <a href="?tab=series" {% if tab == 'series' %}aria-current="page"{% endif %}>Series</a>
     <a href="?tab=replies" {% if tab == 'replies' %}aria-current="page"{% endif %}>Replied to</a>
     <a href="?tab=media" {% if tab == 'media' %}aria-current="page"{% endif %}>Media</a>
     {% if user == person %}<a href="?tab=likes" {% if tab == 'likes' %}aria-current="page"{% endif %}>Likes</a>{% endif %}

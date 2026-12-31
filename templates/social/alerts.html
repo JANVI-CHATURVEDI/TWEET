@@ -9,6 +9,7 @@
 </div>
 {% endfor %}
 <div class="tabs">
+  <a href="{% url 'updates' %}" {% if new_updates %}class="unread"{% endif %}>Updates{% if new_updates %} •{% endif %}</a>
   <a href="?" {% if not request.GET.type %}aria-current="page"{% endif %}>All</a>
   <a href="?type=unread" {% if request.GET.type == "unread" %}aria-current="page"{% endif %}>Unread</a>
   <a href="?type=mentions" {% if request.GET.type == "mentions" %}aria-current="page"{% endif %}>Mentions</a>

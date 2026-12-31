@@ -5,7 +5,7 @@ from django.db.models import Count, Exists, F, IntegerField, OuterRef, Prefetch,
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
-from .models import Bookmark, Choice, Comment, Follow, Like, Profile, Revision, Tweet, Vote
+from .models import Bookmark, Choice, Comment, Follow, Like, PostWatch, Profile, Revision, Tweet, Vote
 
 
 def excluded_ids(user, *, muted=False):
@@ -57,6 +57,13 @@ def replies(user):
     return Comment.objects.filter(hidden=False, user__is_active=True).exclude(user_id__in=excluded_ids(user))
 
 
+def unread_updates(user):
+    return visible(user, feed=True).filter(
+        kind="update", reposted_from__watchers__user=user,
+        publish_at__gt=F("reposted_from__watchers__seen_at"),
+    )
+
+
 def total(rows):
     counts = rows.filter(tweet_id=OuterRef("pk")).order_by().values("tweet_id").annotate(n=Count("pk"))
     return Coalesce(Subquery(counts.values("n"), output_field=IntegerField()), 0)
@@ -73,6 +80,7 @@ def timeline(user, *, feed=False):
     )
     if user.is_authenticated:
         posts = posts.annotate(
+            watching=Exists(PostWatch.objects.filter(user=user, tweet_id=OuterRef("pk"))),
             liked=Exists(Like.objects.filter(user=user, tweet_id=OuterRef("pk"))),
             saved=Exists(Bookmark.objects.filter(user=user, tweet_id=OuterRef("pk"))),
             shared=Exists(reposts.filter(user=user, reposted_from_id=OuterRef("pk"))),
