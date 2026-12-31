@@ -1,8 +1,12 @@
 {% extends "layout.html" %}
 {% block title %}{{ room.name }}{% endblock %}
 {% block content %}
-<a class="link" href="{% url index %}">← {{ room.get_kind_display }}s</a>
-<div class="room-title"><h1>{{ room.name }}</h1><small>Created by @{{ room.owner.username }}</small></div>
+{% include "shell/back.html" with destination=index label=room.get_kind_display|add:"s" %}
+<div class="room-title">
+  {% if room.kind == 'chat' %}<span class="jump-icon">{% include "icon.html" with icon="group" %}</span>
+  {% else %}<span class="jump-icon gold">{% include "icon.html" with icon="bookmark" %}</span>{% endif %}
+  <div><h1>{{ room.name }}</h1><small>Created by @{{ room.owner.username }}</small></div>
+</div>
 {% if error %}<p role="alert">{{ error }}</p>{% endif %}
 {% if not joined %}
 <form method="post" class="group-panel">{% csrf_token %}

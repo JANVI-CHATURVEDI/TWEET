@@ -1,4 +1,4 @@
-<div class="row between">{% if history.has_next %}<a class="link" href="?page={{ history.next_page_number }}">← Older messages</a>{% endif %}{% if history.has_previous %}<a class="link" href="?page={{ history.previous_page_number }}">Newer messages →</a>{% endif %}</div>
+{% if history.has_next or history.has_previous %}<div class="page-steps">{% if history.has_next %}<a class="pill" href="?page={{ history.next_page_number }}">{% include "icon.html" with icon="back" %} Older messages</a>{% endif %}{% if history.has_previous %}<a class="pill" href="?page={{ history.previous_page_number }}">Newer messages {% include "icon.html" with icon="arrow" %}</a>{% endif %}</div>{% endif %}
 {% for item in items %}
 <article class="bubble-row{% if item.sender_id == user.pk %} own{% endif %}">
 {% if item.sender_id != user.pk %}{% include "avatar.html" with person=item.sender %}{% endif %}

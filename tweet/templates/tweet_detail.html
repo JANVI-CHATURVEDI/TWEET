@@ -36,22 +36,38 @@
 </form>
 {{ form.errors }}
 {% for c in comments %}
-<article class="comment {% if c.parent_id %}reply-child{% endif %}" id="comment-{{ c.pk }}">
-  {% include "shell/person.html" with person=c.user %}
-  <small>{{ c.created_at|date:"M j · H:i" }}{% if c.parent_id %} · <a href="#comment-{{ c.parent_id }}">In reply to #{{ c.parent_id }}</a>{% endif %}</small>
-  <p>{{ c.text }}</p>
-  <div class="tools">
-    <form method="post" action="{% url 'comment_action' c.pk 'like' %}">{% csrf_token %}<button name="enabled" value="{{ c.liked|yesno:'0,1' }}">{{ c.liked|yesno:"Unlike,Like" }}{% if not user.profile.quiet %} {{ c.hearts }}{% endif %}</button></form>
-    {% if c.user == user %}
-      {% url 'comment_action' c.pk 'delete' as delete_url %}{% include 'social/action.html' with url=delete_url label="Delete" %}
-    {% else %}<a href="{% url 'report' 'comment' c.pk %}">Report</a>{% endif %}
+<article class="comment{% if c.parent_id %} reply-child{% endif %}" id="comment-{{ c.pk }}">
+  <header class="comment-header">
+    {% include "shell/person.html" with person=c.user %}
+    <time datetime="{{ c.created_at|date:'c' }}" title="{{ c.created_at|date:'M j, Y · H:i' }} UTC">{{ c.created_at|date:"M j" }}<span> · {{ c.created_at|date:"H:i" }}</span></time>
+  </header>
+  <div class="comment-content">
+    {% if c.parent_id %}<a class="parent-reply" href="#comment-{{ c.parent_id }}">{% include "icon.html" with icon="back" %} View parent reply</a>{% endif %}
+    <p>{{ c.text }}</p>
+    <div class="comment-actions">
+      <form method="post" action="{% url 'comment_action' c.pk 'like' %}?page={{ comments.number }}">{% csrf_token %}
+        <button name="enabled" value="{{ c.liked|yesno:'0,1' }}" aria-pressed="{{ c.liked|yesno:'true,false' }}">{% include "icon.html" with icon="heart" %}{{ c.liked|yesno:"Unlike,Like" }}{% if not user.profile.quiet and c.hearts %} <span>{{ c.hearts }}</span>{% endif %}</button>
+      </form>
+      <details name="comment-form-{{ c.pk }}">
+        <summary>{% include "icon.html" with icon="comment" %}Reply</summary>
+        <form method="post" class="row">{% csrf_token %}
+          <input aria-label="Reply to {{ c.user.username }}" placeholder="Reply to @{{ c.user.username }}…" name="text" required maxlength="200">
+          <button class="btn small" name="parent" value="{{ c.pk }}">Send</button>
+        </form>
+      </details>
+      {% if c.user == user %}
+        <details name="comment-form-{{ c.pk }}">
+          <summary>{% include "icon.html" with icon="edit" %}Edit</summary>
+          <form class="row" method="post" action="{% url 'comment_action' c.pk 'edit' %}?page={{ comments.number }}">{% csrf_token %}
+            <input aria-label="Edit reply" name="text" required maxlength="200" value="{{ c.text }}"><button class="btn small">Save</button>
+          </form>
+        </details>
+        <form class="comment-end" method="post" action="{% url 'comment_action' c.pk 'delete' %}?page={{ comments.number }}">{% csrf_token %}<button>{% include "icon.html" with icon="trash" %}Delete</button></form>
+      {% else %}
+        <a class="comment-end" href="{% url 'report' 'comment' c.pk %}">{% include "icon.html" with icon="flag" %}Report</a>
+      {% endif %}
+    </div>
   </div>
-  <details><summary class="link">Reply</summary><form method="post" class="row">{% csrf_token %}
-    <input aria-label="Reply to {{ c.user.username }}" name="text" required maxlength="200">
-    <button class="pill" name="parent" value="{{ c.pk }}">Send</button>
-  </form></details>
-  {% if c.user == user %}<details><summary>Edit</summary><form class="row" method="post" action="{% url 'comment_action' c.pk 'edit' %}">{% csrf_token %}
-    <input aria-label="Edit reply" name="text" required maxlength="200" value="{{ c.text }}"><button class="pill">Save</button></form></details>{% endif %}
 </article>
 {% empty %}<p class="box">Be the first to reply.</p>{% endfor %}
 {% include "social/pages.html" with pages=comments %}

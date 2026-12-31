@@ -1,8 +1,8 @@
 {% extends "layout.html" %}
 {% block title %}Messages · {{ peer.username }}{% endblock %}
 {% block content %}
-<a class="back row" href="{% url 'inbox' %}">← Inbox</a>
-{% include "shell/person.html" with person=peer %}
+{% include "shell/back.html" with destination="inbox" label="Messages" %}
+<div class="chat-person">{% include "shell/person.html" with person=peer %}</div>
 <div id="conversation">{% include "social/conversation.html" %}</div>
 {% if error %}<p class="danger">{{ error }}</p>{% endif %}
 {% if not allowed %}<p>Message requests are off.</p>
@@ -13,8 +13,10 @@
 <form class="fields box" method="post" enctype="multipart/form-data" data-room="{{ room.pk }}">
   {% csrf_token %}
   <textarea name="text" aria-label="Message" maxlength="2000" placeholder="Write a message…"></textarea>
-  <input type="file" name="photo" accept="image/*" aria-label="Photo">
-  <button class="btn">Send{% if not room %} message{% endif %}</button>
+  <div class="row between">
+    <label class="chat-attach">{% include "icon.html" with icon="photo" %}<input type="file" name="photo" accept="image/*" aria-label="Photo"></label>
+    <button class="btn small">Send{% if not room %} message{% endif %}</button>
+  </div>
 </form>
 {% endif %}
 {% endblock %}

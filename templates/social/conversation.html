@@ -4,9 +4,9 @@
 <article class="bubble {% if message.sender_id == user.pk %}outgoing{% endif %}">
   <p>{{ message.text }}</p>
   {% if message.image_type and room.accepted %}<img class="media" alt="Message attachment" src="{% url 'message_image' message.pk %}">{% endif %}
-  <small>{{ message.created_at|date:"M j · H:i" }}{% if message.sender_id == user.pk and message.read and peer.profile.receipts %} · Read{% endif %}</small>
+  <div class="bubble-meta"><small>{{ message.created_at|date:"M j · H:i" }}{% if message.sender_id == user.pk and message.read and peer.profile.receipts %} · Read{% endif %}</small>
   {% if message.sender_id == user.pk %}
   <form method="post" action="{% url 'delete_message' message.pk %}">{% csrf_token %}<button class="muted">Delete</button></form>
-  {% endif %}
+  {% endif %}</div>
 </article>
 {% endfor %}

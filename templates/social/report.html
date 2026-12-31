@@ -1,6 +1,7 @@
 {% extends "layout.html" %}
 {% block title %}Report{% endblock %}
 {% block content %}
+{% include "feed_link.html" %}
 <h1>Report @{{ target.username }}</h1>
 <form method="post" class="box fields">{% csrf_token %}
   <label for="reason">Tell the moderation team what happened</label>

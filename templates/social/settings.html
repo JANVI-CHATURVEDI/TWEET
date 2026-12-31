@@ -2,7 +2,7 @@
 {% block title %}Settings{% endblock %}
 {% block content %}
 <h1>Settings</h1>
-<div class="box">
+<div class="box account-links">
   {% include "shell/person.html" with person=user %}
   <div class="tools">
     <a href="{% url 'edit_profile' %}">Edit profile</a>

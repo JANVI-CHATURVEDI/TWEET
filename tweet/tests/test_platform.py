@@ -163,8 +163,9 @@ class PlatformTests(TestCase):
         self.assertEqual(self.client.get(peer).status_code, 404)
 
     def test_reply_and_search(self):
-        self.client.post(self.url, {"text": "First"})
+        result = self.client.post(self.url, {"text": "First"})
         reply = Comment.objects.get()
+        self.assertEqual(result.url, f"{self.url}#comment-{reply.pk}")
         self.client.post(self.url, {"text": "Second", "parent": reply.pk})
         self.assertEqual(reply.replies.count(), 1)
         self.assertContains(self.client.get(self.url), "Second")

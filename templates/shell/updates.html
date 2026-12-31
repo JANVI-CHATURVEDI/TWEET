@@ -18,7 +18,7 @@
     <article class="update-entry">
       <a class="timestamp" href="{% url 'tweet_detail' part.pk %}"><time datetime="{{ part.publish_at|date:'c' }}">{{ part.publish_at|date:"M j, Y" }}</time></a>
       <p>{{ part.text|render_hashtags }}</p>
-      <a class="link" href="{% url 'tweet_detail' part.pk %}">Open update →</a>
+      <a class="link" href="{% url 'tweet_detail' part.pk %}">Open update {% include "icon.html" with icon="arrow" %}</a>
     </article>
   {% endfor %}
   {% if updates.has_previous %}<a class="pill" href="{% querystring updates=updates.previous_page_number %}#updates">Newer</a>{% endif %}

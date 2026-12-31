@@ -4,6 +4,7 @@ from django.contrib.auth.models import User
 from django.db import transaction
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .forms import CommentForm
@@ -127,7 +128,10 @@ def comment_action(request, pk, action):
             messages.error(request, "Replies need 1–200 characters.")
     else:
         raise Http404
-    return redirect("tweet_detail", comment.tweet_id)
+    page = request.GET.get("page", "1")
+    query = {"page": page} if page != "1" and len(page) <= 9 and page.isdecimal() else None
+    anchor = "comments" if action == "delete" else f"comment-{pk}"
+    return redirect(reverse("tweet_detail", args=[comment.tweet_id], query=query, fragment=anchor))
 
 
 @login_required

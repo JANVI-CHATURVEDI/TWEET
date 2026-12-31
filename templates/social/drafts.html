@@ -7,10 +7,10 @@
 <form class="tools" method="post">{% csrf_token %}
 <input type="hidden" name="draft" value="{{ draft.pk }}">
 <a href="{% url 'tweet_create' %}?draft={{ draft.pk }}">Continue writing</a><button name="delete">Delete</button></form></div>
-{% empty %}<p class="box">Your saved text drafts will appear here.</p>{% endfor %}
+{% empty %}<section class="empty">{% include "icon.html" with icon="draft" %}<h2>No drafts yet</h2><p>Your saved text drafts will appear here.</p><a class="btn small secondary" href="{% url 'tweet_create' %}">Start writing</a></section>{% endfor %}
 <h2>Scheduled</h2>
 {% for item in scheduled %}<div class="box">
   <small>{{ item.publish_at }} UTC</small><p>{{ item.text }}</p>
   <div class="tools"><a href="{% url 'tweet_edit' item.pk %}">Edit</a><a href="{% url 'tweet_delete' item.pk %}">Cancel post</a></div>
-</div>{% empty %}<p class="box">No scheduled posts.</p>{% endfor %}
+</div>{% empty %}<p class="schedule-empty">{% include "icon.html" with icon="calendar" %}No scheduled posts.</p>{% endfor %}
 {% endblock %}

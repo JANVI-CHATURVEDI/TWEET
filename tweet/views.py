@@ -8,6 +8,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 from cloudinary.utils import private_download_url
 
@@ -221,7 +222,7 @@ def tweet_detail(request, pk, update_form=None):
             comment.user, comment.tweet, comment.parent = user, tweet, parent
             comment.save()
             notify(user, parent.user if parent else tweet.user, "replied to you", tweet)
-        return redirect("tweet_detail", pk=pk)
+        return redirect(reverse("tweet_detail", args=[pk], fragment=f"comment-{comment.pk}"))
     comments = comments.select_related("user__profile").annotate(
         hearts=Count("likes"), liked=Exists(Comment.likes.through.objects.filter(comment_id=OuterRef("pk"), user=user))
     ).order_by("-pk")

@@ -1,7 +1,7 @@
 {% extends "layout.html" %}
 {% block title %}{% if kind == 'chat' %}Group chats{% else %}Shared boards{% endif %}{% endblock %}
 {% block content %}
-{% if kind == 'chat' %}<a class="link" href="{% url 'inbox' %}">← Messages</a>{% else %}<a class="link" href="{% url 'bookmarks' %}">← Bookmarks</a>{% endif %}
+{% if kind == 'chat' %}{% include "shell/back.html" with destination="inbox" label="Messages" %}{% else %}{% include "shell/back.html" with destination="bookmarks" label="Bookmarks" %}{% endif %}
 <section class="feature-hero {% if kind == 'chat' %}blush{% else %}lemon{% endif %}">
 <svg class="feature-art" viewBox="0 0 150 120" aria-hidden="true"><g transform="rotate(12 85 65)"><rect x="47" y="15" width="88" height="78" rx="18" fill="#fc8667"/><path d="M113 82v25l-28-18" fill="#fc8667"/></g>
 <g transform="rotate(-11 62 72)"><rect x="12" y="35" width="90" height="65" rx="19" fill="#5251b8"/><path d="M26 85v27l28-16" fill="#5251b8"/><path d="M37 65h1m18 0h1m18 0h1" stroke="#fff" stroke-width="10" stroke-linecap="round"/></g></svg>
@@ -10,8 +10,13 @@
 <form method="post" class="room-head">{% csrf_token %}<input maxlength="55" name="name" aria-label="Name" required placeholder="{% if kind == 'chat' %}Group name{% else %}Board name{% endif %}"><button class="btn small">Create</button></form>
 {% if error %}<p role="alert">{{ error }}</p>{% endif %}
 {% for link in links %}
-<a class="entry-link" href="{% url 'space' link.space_id %}"><div>{{ link.space.name }}<br><small>@{{ link.space.owner.username }}</small></div>
-<span>{% if not link.joined %}Invitation{% elif link.unread %}Unread{% elif link.space.owner_id == user.pk %}Owner{% else %}Open{% endif %} →</span></a>
+<a class="jump-row thread-row" href="{% url 'space' link.space_id %}">
+  {% if kind == 'chat' %}<span class="jump-icon">{% include "icon.html" with icon="group" %}</span>
+  {% else %}<span class="jump-icon gold">{% include "icon.html" with icon="bookmark" %}</span>{% endif %}
+  <span><strong>{{ link.space.name }}</strong><small>{% if link.space.owner_id == user.pk %}Created by you{% else %}@{{ link.space.owner.username }}{% endif %}</small></span>
+  {% if not link.joined %}<span class="fresh">Invitation</span>{% elif link.unread %}<span class="fresh">Unread</span>{% endif %}
+  {% include "icon.html" with icon="chevron" %}
+</a>
 {% empty %}<p class="spark-empty">Create one above or accept an invitation here.</p>{% endfor %}
 {% include "social/pages.html" with pages=links %}
 {% endblock %}

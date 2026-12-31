@@ -62,8 +62,8 @@
 .bubble-row .avatar { width:34px; height:34px; }
 .bubble-row.own { justify-content:flex-end; text-align:right; }
 .bubble-row button { font-size:.75rem; color:var(--secondary); }
-.bubble { padding:11px 15px; border-radius:4px 18px 18px; background:var(--subtle); margin:4px 0; text-align:left; white-space:pre-wrap; }
-.own .bubble { color:white; background:var(--accent); border-radius:18px 4px 18px 18px; }
+.bubble-row .bubble { max-width:100%; padding:11px 15px; border-radius:4px 18px 18px; background:var(--subtle); margin:4px 0; text-align:left; white-space:pre-wrap; }
+.bubble-row.own .bubble { margin-left:auto; color:white; background:var(--accent); border-radius:18px 4px 18px 18px; }
 .send-line { position:sticky; bottom:0; padding:14px 0; background:var(--bg); }
 @media(max-width:760px) { .send-line { bottom:calc(60px + env(safe-area-inset-bottom)); } }
 
@@ -78,3 +78,24 @@
 .inside .note-paper textarea { min-height:88px; resize:vertical; }
 .note-line :is(summary,button) { min-height:32px; display:inline-flex; align-items:center; }
 @media (max-width:550px) { .note-paper .btn { margin-top:5px; } .feature-nav { margin:12px 0 16px; } }
+
+.room-title { display:flex; gap:14px; align-items:center; }
+.room-title>div { min-width:0; }
+.room-title .jump-icon { width:48px; height:48px; border-radius:16px; }
+.thread-row .timestamp { font:inherit; color:inherit; }
+.thread-row strong { display:block; }
+.notice-row .author .avatar { height:var(--avatar); width:var(--avatar); }
+.notice-action small.timestamp { display:inline; font-size:.82rem; white-space:nowrap; }
+.notice-action small.timestamp::before { content:'·'; margin:0 4px; }
+.column :is(.entry-link,.link,.twins,.pill,.inspired-link) .i-arrow { height:1em; width:1em; vertical-align:-.15em; }
+.inside .entry-link { min-height:54px; gap:10px; flex-wrap:wrap; }
+.inside .entry-link span { white-space:normal; }
+.inside .entry-link:hover { text-decoration:none; }
+.inside .board-pick { flex-wrap:nowrap; }
+.inside .column .thread-row .fresh { margin-left:auto; }
+.inside .column .thread-row .fresh+.i-chevron { margin-left:0; }
+@media(max-width:365px) {
+  .thread-row .fresh+.i-chevron { display:none; }
+  .inside .thread-row { padding-inline:4px; }
+  .inside .chat-attach .icon { display:none; }
+}

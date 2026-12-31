@@ -7,15 +7,15 @@
 <h1>Parallel <em>Lives</em></h1><p>One question, two days lived differently. See where your week overlaps with someone else’s.</p>
 </section>
 <div class="spark-week">{% for d in days %}<a href="?day={{ d|date:'Y-m-d' }}" {% if day == d %}aria-current="date"{% endif %}><span>{{ d|date:'D' }}</span><strong>{{ d|date:'j' }}</strong></a>{% endfor %}</div>
-<div class="row between"><a class="link" href="{% url 'spark' %}">Daily Spark</a>{% if next_id %}<a class="pill" href="?day={{ day|date:'Y-m-d' }}&amp;with={{ next_id }}">Another perspective →</a>{% endif %}</div>
+<div class="row between">{% include "shell/back.html" with destination="spark" label="Daily Spark" %}{% if next_id %}<a class="pill" href="?day={{ day|date:'Y-m-d' }}&amp;with={{ next_id }}">Another perspective {% include "icon.html" with icon="arrow" %}</a>{% endif %}</div>
 {% for date,prompt,mine,theirs in pairs %}
 <section class="twin">
 <small>{{ date|date:"l, F j" }}</small><h2>{{ prompt }}</h2>
 <div class="twins">
 {% if mine %}{% include "community/answer.html" with item=mine %}{% else %}
-<a href="{% url 'spark' %}"><strong>Your side</strong><p>{% if day == today %}Share your answer →{% else %}You missed this one. Try today’s question →{% endif %}</p></a>
+<a href="{% url 'spark' %}"><strong>Your side</strong><p>{% if day == today %}Share your answer {% include "icon.html" with icon="arrow" %}{% else %}You missed this one. Try today’s question {% include "icon.html" with icon="arrow" %}{% endif %}</p></a>
 {% endif %}
-{% if theirs %}{% include "community/answer.html" with item=theirs %}{% else %}<a href="{% url 'spark' %}?day={{ day|date:'Y-m-d' }}">No other answers for this day yet. Browse Daily Spark →</a>{% endif %}
+{% if theirs %}{% include "community/answer.html" with item=theirs %}{% else %}<a href="{% url 'spark' %}?day={{ day|date:'Y-m-d' }}">No other answers for this day yet. Browse Daily Spark {% include "icon.html" with icon="arrow" %}</a>{% endif %}
 </div></section>
 {% endfor %}
 {% endblock %}

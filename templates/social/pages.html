@@ -1,4 +1,7 @@
-<div class="row">
-  {% if pages.has_previous %}<a class="pill" href="{% querystring page=pages.previous_page_number %}">Previous</a>{% endif %}
-  {% if pages.has_next %}<a class="pill" href="{% querystring page=pages.next_page_number %}">Next</a>{% endif %}
+{% if pages.has_previous or pages.has_next %}
+<div class="page-steps" role="navigation" aria-label="Pagination">
+  {% if pages.has_previous %}<a class="pill" href="{% querystring page=pages.previous_page_number %}">{% include "icon.html" with icon="back" %} Previous</a>{% endif %}
+  <small>{{ pages.number }} of {{ pages.paginator.num_pages }}</small>
+  {% if pages.has_next %}<a class="pill" href="{% querystring page=pages.next_page_number %}">Next {% include "icon.html" with icon="arrow" %}</a>{% endif %}
 </div>
+{% endif %}

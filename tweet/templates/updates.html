@@ -18,7 +18,7 @@
       {% if story.latest %}<b>{{ story.preview|truncatechars:180 }}</b><small class="timestamp"><time datetime="{{ story.latest|date:'c' }}">{{ story.latest|date:"M j, Y" }}</time></small>{% else %}<small>Waiting for the author’s first update</small>{% endif %}
     </a>
     <div class="row between">
-      <a class="link" href="{% url 'tweet_detail' story.pk %}#updates">{% if mine %}Add an update{% else %}View post{% endif %} →</a>
+      <a class="link" href="{% url 'tweet_detail' story.pk %}#updates">{% if mine %}Add an update{% else %}View post{% endif %} {% include "icon.html" with icon="arrow" %}</a>
       {% if not mine %}{% include "shell/watch.html" with tweet=story %}{% endif %}
     </div>
   </article>

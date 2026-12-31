@@ -40,17 +40,17 @@
       {% endif %}
       <p>{{ tweet.text|render_hashtags }}</p>
       {% if tweet.showcase %}{% include "community/showcase.html" with work=tweet.showcase %}{% endif %}
-      {% if tab == "series" %}<a class="link" href="{% url 'tweet_detail' tweet.pk %}#updates">Read updates →</a>{% endif %}
+      {% if tab == "series" %}<a class="link" href="{% url 'tweet_detail' tweet.pk %}#updates">Read updates {% include "icon.html" with icon="arrow" %}</a>{% endif %}
       {% if tweet.attachments.all %}<div class="media-grid">{% endif %}
       {% if tweet.photo %}<img class="media" src="{% post_photo tweet %}" alt="{{ tweet.alt|default:'Post photo' }}" loading="lazy">{% endif %}
       {% for file in tweet.attachments.all %}<img class="media" src="{% post_photo tweet file %}" alt="{{ file.alt|default:'Post photo' }}" loading="lazy">{% endfor %}
       {% if tweet.attachments.all %}</div>{% endif %}
     {% endif %}
     {% if tweet.has_inspired and not in_conversation %}
-      <a class="inspired-link" href="{% url 'tweet_detail' tweet.pk %}#inspired">{% include "icon.html" with icon="spark" %} See what this inspired →</a>
+      <a class="inspired-link" href="{% url 'tweet_detail' tweet.pk %}#inspired">{% include "icon.html" with icon="spark" %} See what this inspired {% include "icon.html" with icon="arrow" %}</a>
     {% endif %}
     {% if tweet.kind == 'inspired' %}
-      <a class="inspired-link" href="{% url 'tweet_detail' tweet.reposted_from_id %}#inspired">{% include "icon.html" with icon="spark" %} Inspired by @{{ tweet.reposted_from.user.username }} →</a>
+      <a class="inspired-link" href="{% url 'tweet_detail' tweet.reposted_from_id %}#inspired">{% include "icon.html" with icon="spark" %} Inspired by @{{ tweet.reposted_from.user.username }} {% include "icon.html" with icon="arrow" %}</a>
     {% elif tweet.reposted_from %}
       <a class="quote" href="{% url 'tweet_detail' tweet.reposted_from_id %}{% if tweet.kind == 'update' %}#updates{% endif %}"><small>{{ tweet.get_kind_display }} · @{{ tweet.reposted_from.user.username }}</small>{{ tweet.reposted_from.text }}
         {% if tweet.reposted_from.photo %}<img class="media" src="{% post_photo tweet.reposted_from %}" alt="{{ tweet.reposted_from.alt }}" loading="lazy">{% endif %}</a>

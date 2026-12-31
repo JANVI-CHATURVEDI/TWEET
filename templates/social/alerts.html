@@ -17,9 +17,9 @@
 {% if alerts %}<form method="post" action="{% url 'alerts' %}">{% csrf_token %}<button class="pill">Mark all read</button></form>{% endif %}
 {% for alert in alerts %}
   {% ifchanged alert.created_at.date %}<h2>{{ alert.created_at|date:"M j" }}</h2>{% endifchanged %}
-  <article class="box">
+  <article class="notice-row{% if not alert.read %} is-new{% endif %}">
     {% include "shell/person.html" with person=alert.actor %}
-    <a href="{% if alert.tweet_id %}{% url 'tweet_detail' alert.tweet_id %}{% elif alert.action == 'sent you a message' %}{% url 'chat' alert.actor_id %}{% else %}{% url 'profile' alert.actor.username %}{% endif %}" class="link">{{ alert.action|capfirst }} · {{ alert.created_at|timesince }} ago</a>
+    <a href="{% if alert.tweet_id %}{% url 'tweet_detail' alert.tweet_id %}{% elif alert.action == 'sent you a message' %}{% url 'chat' alert.actor_id %}{% else %}{% url 'profile' alert.actor.username %}{% endif %}" class="notice-action">{{ alert.action|capfirst }} <small class="timestamp"><time datetime="{{ alert.created_at|date:'c' }}" title="{{ alert.created_at|date:'M j, Y · H:i' }} UTC">{{ alert.created_at|date:"M j" }}</time></small></a>
     {% if not alert.read %}<form method="post">{% csrf_token %}<button class="pill" name="alert" value="{{ alert.pk }}">Mark read</button></form>{% endif %}
   </article>
 {% empty %}<section class="empty">{% include "icon.html" with icon="bell" %}<h2>You're all caught up.</h2><a class="btn small secondary" href="{% url 'tweet_list' %}">Back to feed</a></section>{% endfor %}

@@ -2,11 +2,20 @@
 {% block title %}Messages{% endblock %}
 {% block content %}
 <h1>Messages</h1>
-<a class="entry-link" href="{% url 'groups' %}">Group chats <span>Groups &amp; invites →</span></a>
+<a class="jump-row" href="{% url 'groups' %}">
+  <span class="jump-icon">{% include "icon.html" with icon="group" %}</span>
+  <span><strong>Group chats</strong><small>Start a group or check invitations</small></span>
+  {% include "icon.html" with icon="chevron" %}
+</a>
 <form class="search"><input name="q" type="search" placeholder="Find a conversation" value="{{ query }}" aria-label="Find a conversation"><button aria-label="Search messages">{% include "icon.html" with icon="search" %}</button></form>
 <h2>Inbox</h2>
 {% for room in rooms %}
-<a class="row box" href="{% url 'chat' room.peer.pk %}">{% include "avatar.html" with person=room.peer %}<span>@{{ room.peer.username }} <small>{{ room.updated_at|timesince }} ago{% if not room.accepted %} · Request{% endif %}</small></span>{% if room.unread %}<b class="link">Unread</b>{% endif %}</a>
-{% empty %}<div class="empty">{% include "icon.html" with icon="mail" %}<h2>{% if query %}No conversations found{% else %}Your inbox is empty{% endif %}</h2><p>Open a profile to send a message.</p><a class="btn small secondary" href="{% url 'explore' %}">Find people</a></div>{% endfor %}
+<a class="jump-row thread-row" href="{% url 'chat' room.peer.pk %}">
+  {% include "avatar.html" with person=room.peer %}
+  <span><strong>{{ room.peer.profile.display_name|default:room.peer.username }}</strong><small>@{{ room.peer.username }} · <span class="timestamp"><time datetime="{{ room.updated_at|date:'c' }}" title="{{ room.updated_at|date:'M j, Y · H:i' }} UTC">{{ room.updated_at|date:"M j" }}</time></span></small></span>
+  {% if not room.accepted %}<span class="fresh">Request</span>{% elif room.unread %}<span class="fresh">Unread</span>{% endif %}
+  {% include "icon.html" with icon="chevron" %}
+</a>
+{% empty %}<section class="empty">{% include "icon.html" with icon="mail" %}<h2>{% if query %}No conversations found{% else %}Your inbox is empty{% endif %}</h2><p>Open a profile to send a message.</p><a class="btn small secondary" href="{% url 'explore' %}">Find people</a></section>{% endfor %}
 {% include "social/pages.html" with pages=rooms %}
 {% endblock %}
