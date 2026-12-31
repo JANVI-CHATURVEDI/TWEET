@@ -3,7 +3,7 @@
 {% block title %}Conversation{% endblock %}
 {% block content %}
 {% include "feed_link.html" %}
-<h1>Conversation</h1>
+<h1>{% if tweet.article %}{{ tweet.article.title }}{% else %}Conversation{% endif %}</h1>
 {% include "tweet_card.html" with in_conversation=True %}
 {% if tweet.kind == 'post' %}
 <section class="inspiration" id="inspired">

@@ -1,6 +1,7 @@
 import re
 from django.core.exceptions import ValidationError
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, Exists, OuterRef
@@ -12,6 +13,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 from cloudinary.utils import private_download_url
 
+from .publishing import ArticleForm, POST_TEMPLATES, PublishOptions
 from .studio import ShowcaseForm
 from .discovery import page_context
 from .images import local_image, local_response, sample_url, store_image
@@ -115,6 +117,10 @@ def compose(request, tweet_id=None):
     elif request.GET.get("spark"):
         from .context import navigation
         initial["text"] = navigation(request)["spark"] + "\n\n#DailySpark"
+    fresh = not (instance or root or draft)
+    preset = POST_TEMPLATES.get(request.GET.get("template")) if fresh else None
+    if preset:
+        initial["text"] = preset[1]
     previous = instance.text if instance else None
     published = instance.publish_at if instance else None
     if instance:
@@ -125,7 +131,22 @@ def compose(request, tweet_id=None):
     studio_form = None
     if kind in ("project", "code"):
         studio_form = ShowcaseForm(request.POST if request.method == "POST" else None, instance=work, kind=kind)
-    if request.method == "POST" and form.is_valid() and (not studio_form or studio_form.is_valid()):
+    existing_article = getattr(instance, "article", None)
+    article_form = None
+    if existing_article or (fresh and not studio_form and request.GET.get("format") == "article"):
+        article_form = ArticleForm(request.POST if request.method == "POST" else None, instance=existing_article)
+    options = None
+    if not root and (not instance or instance.kind == "post"):
+        options = PublishOptions(
+            request.POST if request.method == "POST" else None, request.FILES or None, post=instance,
+        )
+    context = {
+        "form": form, "studio_form": studio_form, "article_form": article_form, "options": options,
+        "original": root, "draft": draft, "inspired": root and "inspired" in request.GET,
+        "post_templates": POST_TEMPLATES, "preset": preset, "fresh": fresh,
+    }
+    if request.method == "POST" and all([part.is_valid() for part in
+                                         (form, studio_form, article_form, options) if part is not None]):
         files = request.FILES.getlist("photo")
         extras = []
         try:
@@ -150,11 +171,19 @@ def compose(request, tweet_id=None):
                 form.add_error("photo", error)
         if not form.errors:
             with transaction.atomic():
+                if options and options.cleaned_data.get("resource"):
+                    User.objects.select_for_update().get(pk=user.pk)
+                    options.check_quota(user)
+                    if options.errors:
+                        return render(request, "tweet_form.html", context)
                 if draft:
                     draft = get_object_or_404(Draft.objects.select_for_update(), user=user, pk=draft.pk)
                 post = form.save(commit=False)
                 post.user = user
-                post.publish_at = published or form.cleaned_data.get("publish_at") or timezone.now()
+                now = timezone.now()
+                post.publish_at = published or form.cleaned_data.get("publish_at") or now
+                if options:
+                    options.apply_expiration(post, now)
                 if not instance:
                     post.alerts_pending = post.publish_at > timezone.now()
                 if root:
@@ -166,6 +195,11 @@ def compose(request, tweet_id=None):
                     post.photo = files[0]
                     extras = files[1:]
                 post.save()
+                if article_form:
+                    article_form.instance.tweet = post
+                    article_form.save()
+                if options:
+                    options.save_resource(post)
                 if studio_form:
                     studio_form.instance.tweet = post
                     studio_form.save()
@@ -193,7 +227,7 @@ def compose(request, tweet_id=None):
             if post.publish_at > timezone.now():
                 return redirect("drafts")
             return redirect("tweet_list")
-    return render(request, "tweet_form.html", {"form": form, "studio_form": studio_form, "original": root, "draft": draft, "inspired": root and "inspired" in request.GET})
+    return render(request, "tweet_form.html", context)
 
 
 @login_required
@@ -261,4 +295,9 @@ def drafts(request):
             draft.save()
         return redirect("drafts")
     scheduled = Tweet.objects.filter(user=request.user, publish_at__gt=timezone.now(), removed=False, hidden=False)
-    return render(request, "social/drafts.html", {"drafts": drafts.order_by("-updated_at"), "scheduled": scheduled.order_by("publish_at")})
+    expired = Tweet.objects.filter(user=request.user, kind="post", expires_at__lte=timezone.now(),
+                                   removed=False, hidden=False).order_by("-expires_at")[:25]
+    return render(request, "social/drafts.html", {
+        "drafts": drafts.order_by("-updated_at"), "scheduled": scheduled.order_by("publish_at"),
+        "expired": expired,
+    })

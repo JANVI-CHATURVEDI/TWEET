@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Q, Exists, OuterRef
+from django.db.models import Case, Exists, OuterRef, Q, Value, When
 from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -27,7 +27,17 @@ def alerts(request):
     user = request.user
     rows = notifications(user)
     category = request.GET.get("type")
-    if category == "unread":
+    ordering = ("-pk",)
+    if category == "priority":
+        rows = rows.filter(read=False).annotate(priority=Case(
+            When(action="sent you a message", then=Value(0)),
+            When(Q(action__startswith="mentioned") | Q(action="replied to you"), then=Value(1)),
+            When(action__in=("requested to follow you", "accepted your follow request",
+                             "was inspired by your post", "quoted your post"), then=Value(2)),
+            default=Value(3),
+        ))
+        ordering = ("priority", "-pk")
+    elif category == "unread":
         rows = rows.filter(read=False)
     elif category == "mentions":
         rows = rows.filter(action__startswith="mentioned")
@@ -35,10 +45,10 @@ def alerts(request):
         if request.POST.get("alert"):
             rows = rows.filter(pk=object_id(request.POST["alert"]))
         rows.update(read=True)
-        return redirect("alerts")
+        return redirect(f"{request.path}?type=priority" if category == "priority" else "alerts")
     return render(request, "social/alerts.html", {
         "new_updates": unread_updates(user).exists(),
-        "alerts": Paginator(rows.select_related("actor__profile").order_by("-pk"), 30).get_page(request.GET.get("page")),
+        "alerts": Paginator(rows.select_related("actor__profile").order_by(*ordering), 30).get_page(request.GET.get("page")),
         "pending": Follow.objects.filter(target=user, accepted=False).select_related("user__profile"),
     })
 

@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+{% block title %}{{ slug }} · Repository{% endblock %}
+{% block content %}
+{% url 'tweet_detail' project.tweet_id as post_url %}
+{% include "shell/back.html" with href=post_url label="Back to project" only %}
+<section class="project-preview-head">
+  <small>GitHub repository</small><h1>{{ slug }}</h1>
+  {% if metadata %}
+    {% if metadata.description %}<p>{{ metadata.description }}</p>{% endif %}
+    <div class="repo-stats">
+      {% if metadata.language %}<span>{{ metadata.language }}</span>{% endif %}
+      <span><strong>{{ metadata.stars }}</strong> stars</span>
+      <span><strong>{{ metadata.forks }}</strong> forks</span>
+      {% if metadata.archived %}<span>Archived</span>{% endif %}
+    </div>
+    {% if metadata.topics %}<div class="chips">{% for topic in metadata.topics %}<span>#{{ topic }}</span>{% endfor %}</div>{% endif %}
+  {% else %}
+    <p>Repository details are unavailable right now. You can still view the repository on GitHub.</p>
+  {% endif %}
+  <a class="btn small" href="{{ repository_url }}" target="_blank" rel="noopener noreferrer">Open GitHub {% include "icon.html" with icon="arrow" %}</a>
+</section>
+{% endblock %}

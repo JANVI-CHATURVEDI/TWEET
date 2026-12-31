@@ -31,8 +31,10 @@ def following(user):
 
 
 def published(user, *, feed=False):
-    posts = Tweet.objects.filter(user__is_active=True, hidden=False, removed=False,
-                                 publish_at__lte=timezone.now())
+    now = timezone.now()
+    posts = Tweet.objects.filter(user__is_active=True, hidden=False, removed=False, publish_at__lte=now).filter(
+        Q(expires_at__isnull=True) | Q(expires_at__gt=now)
+    )
     if not user.is_authenticated:
         return posts.filter(audience="public", user__profile__private=False)
     posts = posts.exclude(user_id__in=excluded_ids(user, muted=feed))
@@ -74,7 +76,9 @@ def timeline(user, *, feed=False):
     reposts = published(user, feed=feed).filter(kind="repost")
     counts = reposts.filter(reposted_from_id=OuterRef("pk")).values("reposted_from_id").annotate(n=Count("pk"))
     responses = published(user, feed=feed).filter(kind="inspired", reposted_from_id=OuterRef("pk"))
-    posts = posts.select_related("showcase", "user__profile", "reposted_from__user__profile").annotate(
+    posts = posts.select_related("showcase", "article", "resource", "user__profile", "reposted_from__user__profile").defer(
+        "article__body", "resource__data"
+    ).annotate(
         hearts=total(Like.objects.filter(user__in=people(user))), responses=total(replies(user)),
         has_inspired=Exists(responses),
         shares=Coalesce(Subquery(counts.values("n")), 0),

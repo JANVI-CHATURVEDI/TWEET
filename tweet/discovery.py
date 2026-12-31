@@ -11,7 +11,7 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .models import Follow, Impression, Tag, Tweet
+from .models import CreatorTopic, Follow, Impression, Tag, Tweet
 from .selectors import excluded_ids, following, people, timeline, unread_updates, visible
 
 
@@ -54,7 +54,7 @@ def feed(request):
         return unsaid(request, home=True)
     explore = not user.is_authenticated or request.resolver_match.url_name == "explore" or bool(query)
     mode = request.GET.get("feed", "new" if explore else "for-you")
-    if mode not in {"new", "trending", "for-you", "following", "gallery"} or (
+    if mode not in {"new", "trending", "for-you", "following", "gallery", "articles"} or (
             not user.is_authenticated and mode in {"for-you", "following"}):
         mode = "new"
     posts = timeline(user, feed=True)
@@ -72,10 +72,11 @@ def feed(request):
         elif query.startswith("@"):
             posts = posts.filter(user__username__icontains=term)
         elif connection.vendor == "postgresql":
-            posts = posts.alias(document=SearchVector("text", config="simple")).filter(
+            posts = posts.alias(document=SearchVector("text", "article__title", config="simple")).filter(
                 Q(document=SearchQuery(term, config="simple")) | Q(user__username__icontains=term) | Q(text__icontains=term))
         else:
-            posts = posts.filter(Q(text__icontains=term) | Q(user__username__icontains=term))
+            posts = posts.filter(Q(text__icontains=term) | Q(user__username__icontains=term) |
+                                 Q(article__title__icontains=term))
         data["matches"] = people(user).filter(username__icontains=term)[:5] if term else []
         if user.is_authenticated:
             past = request.session.get("recent", [])
@@ -83,10 +84,14 @@ def feed(request):
                 request.session["recent"] = [query] + [s for s in past if s != query][:6]
         mode = "new"
     ranked = False
-    if mode == "gallery":
+    if mode == "articles":
+        posts = posts.filter(article__isnull=False)
+    elif mode == "gallery":
         posts = posts.exclude(photo__isnull=True).exclude(photo="").exclude(kind="repost")
     elif mode == "following":
-        posts = posts.filter(user_id__in=following(user)) if user.is_authenticated else posts.none()
+        creator_topics = CreatorTopic.objects.filter(user_id=user.pk, creator_id=OuterRef("user_id"),
+                                                   tag__tweets_tag_set=OuterRef("pk"))
+        posts = posts.filter(Q(user_id__in=following(user)) | Exists(creator_topics))
     elif mode in ["for-you", "trending"]:
         ranked = True
         today = timezone.now()

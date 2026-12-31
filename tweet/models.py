@@ -60,6 +60,7 @@ class Tweet(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     publish_at = models.DateTimeField(default=timezone.now, db_index=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
     alerts_pending = models.BooleanField(default=False, db_index=True)
     audience = models.CharField(max_length=12, choices=AUDIENCES, default="public")
     mood = models.CharField(max_length=10, choices=MOODS, blank=True)
@@ -97,6 +98,31 @@ class PostWatch(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["user", "tweet"], name="unique_post_watch")]
+
+
+class Article(models.Model):
+    tweet = models.OneToOneField(Tweet, related_name="article", on_delete=models.CASCADE)
+    title = models.CharField(max_length=100)
+    body = models.TextField(max_length=16000)
+
+
+class Resource(models.Model):
+    tweet = models.OneToOneField(Tweet, related_name="resource", on_delete=models.CASCADE)
+    name = models.CharField(max_length=120)
+    size = models.PositiveIntegerField()
+    data = models.BinaryField()
+
+
+class CreatorTopic(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="creator_topics")
+    creator = models.ForeignKey(User, on_delete=models.CASCADE, related_name="+")
+    tag = models.ForeignKey(Tag, on_delete=models.CASCADE)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "creator", "tag"], name="unique_creator_topic"),
+            models.CheckConstraint(condition=~Q(user=models.F("creator")), name="no_self_creator_topic"),
+        ]
 
 
 class Comment(models.Model):

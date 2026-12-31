@@ -2,9 +2,12 @@
 {% block title %}Compose{% endblock %}
 {% block content %}
 {% include "feed_link.html" %}
-<h1>{% if form.instance.pk %}Edit{% elif studio_form %}{{ studio_form.instance.get_kind_display }}{% elif inspired %}Inspired{% elif original %}Quote{% else %}New{% endif %} <em>post</em></h1>
-{% if not form.instance.pk and not original and not draft and not studio_form %}{% include "community/nav.html" %}{% endif %}
-<form method="post" enctype="multipart/form-data" class="box fields compose" data-autosave="{% if not form.instance.pk and not studio_form %}{{ user.pk }}{% endif %}">
+<h1>{% if form.instance.pk %}Edit{% elif article_form %}Write{% elif studio_form %}{{ studio_form.instance.get_kind_display }}{% elif inspired %}Inspired{% elif original %}Quote{% else %}New{% endif %} <em>{% if article_form %}article{% else %}post{% endif %}</em></h1>
+{% if fresh and not studio_form and not article_form %}
+  {% include "community/nav.html" %}
+  {% include "publishing/compose_choices.html" %}
+{% endif %}
+<form method="post" enctype="multipart/form-data" class="box fields compose" data-autosave="{% if not form.instance.pk and not studio_form and not article_form %}{{ user.pk }}{% endif %}">
   {% csrf_token %}{{ form.non_field_errors }}
   <div class="row between">
     <label for="id_text" class="row">{% include "avatar.html" with person=user %}@{{ user.username }}</label>
@@ -15,6 +18,12 @@
       <small>Share what you tried or made. Your post will link back to the original.</small></div></div>
   {% endif %}
   {% if studio_form %}{% include "community/showcase_fields.html" %}<strong>Describe your work</strong>{% endif %}
+  {% if article_form %}
+    {{ article_form.non_field_errors }}
+    {% include "field.html" with field=article_form.title %}
+    {% include "field.html" with field=article_form.body %}
+    <label for="id_text">Short summary for the feed</label>
+  {% endif %}
   {{ form.text }}{{ form.text.errors }}
   <div id="suggestions" class="chips" hidden></div>
   <div id="links"></div>
@@ -42,10 +51,11 @@
     {{ form.publish_at.errors }}
     <small id="draft-status"></small>
   {% endif %}
+  {% if options %}{% include "publishing/options.html" %}{% endif %}
   <progress hidden max="100" value="0" aria-label="Uploading"></progress>
   <div class="row wrap">
     <button class="btn">{% if form.instance.pk %}Save changes{% else %}Publish{% endif %}</button>
-    {% if not form.instance.pk and not original and not studio_form %}<button class="pill" name="draft" value="{{ draft.pk }}" formaction="{% url 'drafts' %}" title="Saves the text only">Save text draft</button>{% endif %}
+    {% if not form.instance.pk and not original and not studio_form and not article_form %}<button class="pill" name="draft" value="{{ draft.pk }}" formaction="{% url 'drafts' %}" title="Saves the text only">Save text draft</button>{% endif %}
   </div>
 </form>
 {% endblock %}

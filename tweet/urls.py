@@ -1,6 +1,6 @@
 from allauth.account.views import SignupView
 from django.urls import path
-from . import accounts, activity, discovery, images, insights, social, spaces, stories, studio, unsaid, views
+from . import accounts, activity, discovery, images, insights, interests, previews, publishing, social, spaces, stories, studio, unsaid, views
 
 urlpatterns = [
     path("boards/", spaces.spaces, {"kind": "board"}, name="boards"),
@@ -8,6 +8,9 @@ urlpatterns = [
     path("groups/", spaces.spaces, {"kind": "chat"}, name="groups"),
     path("spaces/<int:pk>/", spaces.space_detail, name="space"),
     path("studio/", studio.studio, name="studio"),
+    path("studio/<int:pk>/repository/", previews.repository_preview, name="repository_preview"),
+    path("studio/<int:pk>/website/", previews.website_preview, name="website_preview"),
+    path("resource/<int:pk>/", publishing.download_resource, name="download_resource"),
     path("unsaid/", unsaid.unsaid, name="unsaid"),
     path("unsaid/<int:pk>/", unsaid.unsaid, name="unsaid_detail"),
     path("unsaid/<int:pk>/photo/", unsaid.unsaid_photo, name="unsaid_photo"),
@@ -36,6 +39,7 @@ urlpatterns = [
     path("settings/close/", accounts.close_account, name="close_account"),
     path("available/", accounts.available, name="available"),
     path("settings/profile/", accounts.edit_profile, name="edit_profile"),
+    path("profile/<str:username>/interests/", interests.creator_interests, name="creator_interests"),
     path("profile/<str:username>/", views.profile_view, name="profile"),
     path("tweet_create/", views.compose, name="tweet_create"),
     path("<int:tweet_id>/edit/", views.compose, name="tweet_edit"),

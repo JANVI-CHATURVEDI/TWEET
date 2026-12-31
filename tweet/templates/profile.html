@@ -28,6 +28,7 @@
   <div class="tools">
     <button data-share="{{ request.path }}">Share</button>
     {% if user.is_authenticated and user != person %}
+      {% if allowed %}<a href="{% url 'creator_interests' person.username %}">Follow topics</a>{% endif %}
       {% if not person|demo_creator %}<a href="/tweet/messages/{{ person.pk }}/">Message</a>{% endif %}
       {% if muted %}{% include "social/relation.html" with action="unmute" label="Unmute" %}{% else %}{% include "social/relation.html" with action="mute" label="Mute" %}{% endif %}
       {% if in_circle %}{% include "social/relation.html" with action="uncircle" label="Remove from circle" %}{% else %}{% include "social/relation.html" with action="circle" label="Add to circle" %}{% endif %}

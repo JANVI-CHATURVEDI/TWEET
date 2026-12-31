@@ -8,17 +8,18 @@
   <div class="explore-heading">
     <h1>Explore</h1>
     <div class="view-switch" role="group" aria-label="Explore view">
-      <a href="{% url 'explore' %}" {% if mode != "gallery" %}aria-current="page"{% endif %}>Feed</a>
+      <a href="{% url 'explore' %}" {% if mode != "gallery" and mode != "articles" %}aria-current="page"{% endif %}>Feed</a>
       <a href="{% url 'explore' %}?feed=gallery" {% if mode == "gallery" %}aria-current="page"{% endif %}>{% include "icon.html" with icon="photo" %} Gallery</a>
+      <a href="{% url 'explore' %}?feed=articles" {% if mode == "articles" %}aria-current="page"{% endif %}>Articles</a>
     </div>
   </div>
 {% endif %}
 {% if explore or not user.is_authenticated %}
   {% include "shell/search.html" %}
-  {% if not search_query and mode != "gallery" %}{% include "community/nav.html" %}{% endif %}
+  {% if not search_query and mode != "gallery" and mode != "articles" %}{% include "community/nav.html" %}{% endif %}
   {% if recent %}<div class="chips">{% for term in recent %}<a href="?q={{ term|urlencode }}">{{ term }}</a>{% endfor %}
   <form action="/tweet/clear-search/" method="post">{% csrf_token %}<button class="link">Clear history</button></form></div>{% endif %}
-  {% if not search_query and mode != "gallery" %}
+  {% if not search_query and mode != "gallery" and mode != "articles" %}
     {% if topics %}
       <h2>Your topics</h2>
       <div class="chips">{% for tag in topics %}<form method="post" action="{% url 'topic' tag.pk %}">{% csrf_token %}
@@ -34,7 +35,7 @@
 {% if search_query %}
   <div class="row between context">Results for “{{ search_query }}” <a href="?">Clear</a></div>
   {% for person in matches %}<div class="box">{% include "shell/person.html" %}</div>{% endfor %}
-{% elif explore and mode != "gallery" %}
+{% elif explore and mode != "gallery" and mode != "articles" %}
   {% include "shell/feeds.html" %}
 {% endif %}
 {% if mode == "gallery" %}{% include "shell/gallery.html" %}{% else %}{% include "timeline.html" %}{% endif %}

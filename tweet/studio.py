@@ -6,6 +6,7 @@ from django.shortcuts import render
 
 from .discovery import page_context
 from .models import Showcase
+from .previews import repository_slug, website_origin
 from .selectors import timeline
 
 
@@ -32,8 +33,10 @@ class ShowcaseForm(forms.ModelForm):
             parts = urlsplit(data[key])
             if parts.scheme != "https" or parts.username is not None:
                 self.add_error(key, "Use a public HTTPS link without credentials.")
-            elif key == "repository" and (parts.hostname != "github.com" or len(parts.path.strip("/").split("/")) != 2):
+            elif key == "repository" and not repository_slug(data[key]):
                 self.add_error(key, "Use a link like https://github.com/owner/repository.")
+            elif key == "website" and not website_origin(data[key]):
+                self.add_error(key, "Enter a public HTTPS website.")
         if data.get("code") and not data.get("language"):
             self.add_error("language", "Choose a language for your snippet.")
         return data

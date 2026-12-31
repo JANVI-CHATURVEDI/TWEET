@@ -1,0 +1,15 @@
+<div class="publish-options">
+  <details {% if options.expires.errors or form.instance.expires_at %}open{% endif %}>
+    <summary class="link">{% include "icon.html" with icon="calendar" %} Expiry</summary>
+    {% include "field.html" with field=options.expires %}
+    <small>Choose how long the post stays visible after publishing. You can renew it from Drafts.</small>
+  </details>
+  <details {% if options.current_resource or options.errors %}open{% endif %}>
+    <summary class="link">{% include "icon.html" with icon="draft" %} Resource attachment</summary>
+    {{ options.non_field_errors }}
+    {% if options.current_resource %}<p>{{ options.current_resource.name }} · {{ options.current_resource.size|filesizeformat }}</p>{% endif %}
+    {% include "field.html" with field=options.resource %}
+    <small>One PDF, ZIP, TXT, Markdown, CSV or JSON file up to 1 MB.</small>
+    {% if options.remove_resource %}<label class="row">{{ options.remove_resource }} {{ options.remove_resource.label }}</label>{{ options.remove_resource.errors }}{% endif %}
+  </details>
+</div>

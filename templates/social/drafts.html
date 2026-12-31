@@ -13,4 +13,12 @@
   <small>{{ item.publish_at }} UTC</small><p>{{ item.text }}</p>
   <div class="tools"><a href="{% url 'tweet_edit' item.pk %}">Edit</a><a href="{% url 'tweet_delete' item.pk %}">Cancel post</a></div>
 </div>{% empty %}<p class="schedule-empty">{% include "icon.html" with icon="calendar" %}No scheduled posts.</p>{% endfor %}
+{% if expired %}
+<h2>Expired posts</h2>
+{% for item in expired %}
+<div class="box"><p>{{ item.text }}</p><small>Expired {{ item.expires_at|date:"M j · H:i" }} UTC</small>
+  <a class="pill" href="{% url 'tweet_edit' item.pk %}">Edit or renew</a>
+</div>
+{% endfor %}
+{% endif %}
 {% endblock %}

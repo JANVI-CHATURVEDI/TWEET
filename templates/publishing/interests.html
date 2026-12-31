@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+{% block title %}Interests · @{{ creator.username }}{% endblock %}
+{% block content %}
+{% url 'profile' creator.username as profile_url %}
+{% include "shell/back.html" with href=profile_url label="Profile" only %}
+<h1>Creator interests</h1>
+<div class="box creator-summary">
+  {% include "shell/person.html" with person=creator %}
+  <p>Choose which topics from this creator appear in Following.</p>
+</div>
+{% if error %}<p class="danger" role="alert">{{ error }}</p>{% endif %}
+{% for tag in tags %}
+  <form class="row between interest-row" method="post">{% csrf_token %}
+    <input name="tag" type="hidden" value="{{ tag.pk }}">
+    <strong>#{{ tag.name }}</strong>
+    <button class="pill" name="enabled" value="{{ tag.subscribed|yesno:'0,1' }}" aria-label="{{ tag.subscribed|yesno:'Unfollow,Follow' }} #{{ tag.name }}">
+      {{ tag.subscribed|yesno:'Following,Follow' }}
+    </button>
+  </form>
+{% empty %}<p class="spark-empty">No visible posts from this creator have hashtags yet.</p>{% endfor %}
+{% include "social/pages.html" with pages=tags %}
+{% endblock %}

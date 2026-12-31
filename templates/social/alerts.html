@@ -11,12 +11,14 @@
 <div class="tabs">
   <a href="{% url 'updates' %}" {% if new_updates %}class="unread"{% endif %}>Updates{% if new_updates %} •{% endif %}</a>
   <a href="?" {% if not request.GET.type %}aria-current="page"{% endif %}>All</a>
+  <a href="?type=priority" {% if request.GET.type == "priority" %}aria-current="page"{% endif %}>Priority</a>
   <a href="?type=unread" {% if request.GET.type == "unread" %}aria-current="page"{% endif %}>Unread</a>
   <a href="?type=mentions" {% if request.GET.type == "mentions" %}aria-current="page"{% endif %}>Mentions</a>
 </div>
-{% if alerts %}<form method="post" action="{% url 'alerts' %}">{% csrf_token %}<button class="pill">Mark all read</button></form>{% endif %}
+{% if request.GET.type == "priority" %}<p class="muted">Unread messages, mentions and replies appear first.</p>{% endif %}
+{% if alerts %}<form method="post" action="{% url 'alerts' %}{% if request.GET.type == 'priority' %}?type=priority{% endif %}">{% csrf_token %}<button class="pill">Mark all read</button></form>{% endif %}
 {% for alert in alerts %}
-  {% ifchanged alert.created_at.date %}<h2>{{ alert.created_at|date:"M j" }}</h2>{% endifchanged %}
+  {% if request.GET.type != "priority" %}{% ifchanged alert.created_at.date %}<h2>{{ alert.created_at|date:"M j" }}</h2>{% endifchanged %}{% endif %}
   <article class="notice-row{% if not alert.read %} is-new{% endif %}">
     {% include "shell/person.html" with person=alert.actor %}
     <a href="{% if alert.tweet_id %}{% url 'tweet_detail' alert.tweet_id %}{% elif alert.action == 'sent you a message' %}{% url 'chat' alert.actor_id %}{% else %}{% url 'profile' alert.actor.username %}{% endif %}" class="notice-action">{{ alert.action|capfirst }} <small class="timestamp"><time datetime="{{ alert.created_at|date:'c' }}" title="{{ alert.created_at|date:'M j, Y · H:i' }} UTC">{{ alert.created_at|date:"M j" }}</time></small></a>

@@ -1,0 +1,9 @@
+<div class="compose-choices">
+  <a class="pill" href="{% url 'tweet_create' %}?format=article">{% include "icon.html" with icon="draft" %} Write an article</a>
+  <details {% if preset %}open{% endif %}>
+    <summary class="pill">{% include "icon.html" with icon="copy-link" %} Post templates</summary>
+    <div class="template-list">
+      {% for key,item in post_templates.items %}<a href="{% url 'tweet_create' %}?template={{ key }}">{{ item.0 }}</a>{% endfor %}
+    </div>
+  </details>
+</div>

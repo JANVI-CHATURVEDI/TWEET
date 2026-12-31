@@ -7,7 +7,11 @@ from django.utils.html import format_html, format_html_join
 from tweet.context import spark_for, verifying_account_deletion
 from tweet.images import profile_url, sample_url
 
+from tweet.previews import repository_slug, website_origin
+
 register = template.Library()
+register.filter("repository_slug", repository_slug)
+register.filter("website_origin", website_origin)
 register.filter("profile_url", profile_url)
 
 
