@@ -48,6 +48,10 @@ def discover(user):
 def feed(request):
     user = request.user
     query = request.GET.get("q", "").strip()[:120]
+    if request.resolver_match.url_name == "tweet_list" and request.GET.get("feed") == "anonymous" and not query:
+        from .unsaid import unsaid
+
+        return unsaid(request, home=True)
     explore = not user.is_authenticated or request.resolver_match.url_name == "explore" or bool(query)
     mode = request.GET.get("feed", "new" if explore else "for-you")
     if mode not in {"new", "trending", "for-you", "following", "gallery"} or (

@@ -220,7 +220,15 @@ class Whisper(models.Model):
     author = models.ForeignKey(User, on_delete=models.CASCADE)
     text = models.CharField(max_length=280)
     created_at = models.DateTimeField(auto_now_add=True)
+    edited_at = models.DateTimeField(null=True, blank=True)
+    photo = CloudinaryField("photo", type="authenticated", blank=True, null=True)
+    alt = models.CharField(max_length=240, blank=True)
     hidden = models.BooleanField(default=False)
+
+
+class WhisperChoice(models.Model):
+    note = models.ForeignKey(Whisper, related_name="choices", on_delete=models.CASCADE)
+    label = models.CharField(max_length=80)
 
 
 class Echo(models.Model):
@@ -228,9 +236,27 @@ class Echo(models.Model):
     reader = models.ForeignKey(User, on_delete=models.CASCADE)
     offered = models.BooleanField(default=False)
     accepted = models.BooleanField(default=False)
+    liked = models.BooleanField(default=True)
+    saved = models.BooleanField(default=False)
+    choice = models.ForeignKey(WhisperChoice, null=True, blank=True, on_delete=models.SET_NULL, related_name="votes")
 
     class Meta:
         unique_together = ("note", "reader")
+
+
+class WhisperReply(models.Model):
+    note = models.ForeignKey(Whisper, related_name="replies", on_delete=models.CASCADE)
+    author = models.ForeignKey(User, on_delete=models.CASCADE)
+    parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.SET_NULL)
+    text = models.CharField(max_length=200)
+    created_at = models.DateTimeField(auto_now_add=True)
+    edited_at = models.DateTimeField(null=True, blank=True)
+    hidden = models.BooleanField(default=False)
+    flagged = models.BooleanField(default=False)
+    likes = models.ManyToManyField(User, related_name="+", blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["note", "-id"])]
 
 
 class Showcase(models.Model):

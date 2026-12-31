@@ -1,0 +1,46 @@
+<article class="anonymous-reply{% if reply.parent_visible %} anonymous-child{% endif %}" id="anonymous-reply-{{ reply.pk }}">
+  <header class="row note-header">
+    {% if reply.author_id == note.author_id %}
+      <i class="mask" aria-hidden="true">••</i>
+      <b>Original poster</b>
+    {% else %}
+      {% include "shell/person.html" with person=reply.author %}
+    {% endif %}
+    <small><time datetime="{{ reply.created_at|date:'c' }}">{{ reply.created_at|date:'M j' }}</time>{% if reply.edited_at %} · Edited{% endif %}</small>
+  </header>
+  <div class="anonymous-reply-body">
+    {% if reply.parent_visible %}<small class="reply-status">In reply to another comment</small>{% endif %}
+    <p>{{ reply.text }}</p>
+    <div class="comment-actions">
+      <form method="post">{% csrf_token %}<input type="hidden" name="reply" value="{{ reply.pk }}">
+        <button name="action" value="{% if reply.liked %}unlike_reply{% else %}like_reply{% endif %}" aria-label="Like reply" aria-pressed="{{ reply.liked|yesno:'true,false' }}">
+          {% include "icon.html" with icon="heart" %}{% if not user.profile.quiet %}{{ reply.hearts }}{% endif %}
+        </button>
+      </form>
+      <details name="anonymous-reply-form-{{ reply.pk }}">
+        <summary>{% include "icon.html" with icon="comment" %} Reply</summary>
+        <form method="post" class="row">{% csrf_token %}
+          <input type="hidden" name="parent" value="{{ reply.pk }}">
+          <input name="reply_text" required maxlength="200" aria-label="Reply to this comment" placeholder="Write a reply…">
+          <button class="btn small" name="action" value="reply">Send</button>
+        </form>
+      </details>
+      {% if user.pk == reply.author_id %}
+        <details name="anonymous-reply-form-{{ reply.pk }}">
+          <summary>{% include "icon.html" with icon="edit" %} Edit</summary>
+          <form method="post" class="row">{% csrf_token %}<input type="hidden" name="reply" value="{{ reply.pk }}">
+            <input name="reply_text" required maxlength="200" aria-label="Edit reply" value="{{ reply.text }}">
+            <button class="btn small" name="action" value="edit_reply">Save</button>
+          </form>
+        </details>
+        <form method="post" class="comment-end">{% csrf_token %}<input type="hidden" name="reply" value="{{ reply.pk }}">
+          <button name="action" value="delete_reply">Delete</button>
+        </form>
+      {% else %}
+        <form method="post" class="comment-end">{% csrf_token %}<input type="hidden" name="reply" value="{{ reply.pk }}">
+          <button name="action" value="report_reply">Report</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</article>

@@ -1,13 +1,14 @@
 {% extends "layout.html" %}
 {% block title %}Edit profile{% endblock %}
 {% block content %}
-{% include "shell/back.html" with destination="settings" label="Settings" %}
+{% url 'profile' user.username as profile_url %}
+{% include "shell/back.html" with href=profile_url label="Back to profile" only %}
 <h1>Edit <em>profile</em></h1>
 <form method="post" enctype="multipart/form-data" class="fields box">
   {% csrf_token %}{{ form.non_field_errors }}
   {% include "upload.html" with field=form.avatar current=user.profile.avatar label="Profile picture" %}
   {% include "upload.html" with field=form.cover current=user.profile.cover label="Cover photo" %}
   {% for field in form %}{% if field.name != "avatar" and field.name != "cover" %}{% include "field.html" %}{% endif %}{% endfor %}
-  <div class="row"><button class="btn">Save changes</button><a class="btn secondary" href="{% url 'profile' user.username %}">Cancel</a></div>
+  <div class="row"><button class="btn">Save changes</button><a class="btn secondary" href="{{ profile_url }}">Cancel</a></div>
 </form>
 {% endblock %}

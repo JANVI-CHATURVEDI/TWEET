@@ -2,6 +2,7 @@
 {% block title %}Bookmarks{% endblock %}
 {% block content %}
 <h1>Bookmarks</h1>
+<a class="entry-link" href="{% url 'unsaid' %}?tab=saved">Saved anonymous notes {% include "icon.html" with icon="arrow" %}</a>
 <a class="jump-row" href="{% url 'boards' %}">
   <span class="jump-icon gold">{% include "icon.html" with icon="bookmark" %}</span>
   <span><strong>Shared boards</strong><small>Save posts together and manage invitations</small></span>

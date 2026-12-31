@@ -1,0 +1,101 @@
+<article class="note-line" id="note-{{ note.pk }}">
+  {% url 'unsaid_detail' note.pk as note_url %}
+  <header class="row note-header">
+    <i class="mask" aria-hidden="true">••</i>
+    <b>{% if note.own %}Your note{% else %}Anonymous{% endif %}</b>
+    <small><time datetime="{{ note.created_at|date:'c' }}">{{ note.created_at|date:'M j' }}</time>{% if note.edited_at %} · Edited{% endif %}</small>
+    <details class="options">
+      <summary class="round" aria-label="Anonymous note options">{% include "icon.html" with icon="more" %}</summary>
+      <div>
+        {% if note.own %}
+          <a href="{{ note_url }}?{% if home or from_home %}from=home&amp;{% endif %}edit=1">{% include "icon.html" with icon="edit" %} Edit note</a>
+          <a class="danger" href="{{ note_url }}?{% if home or from_home %}from=home&amp;{% endif %}delete=1">{% include "icon.html" with icon="trash" %} Delete note</a>
+        {% else %}
+          <form method="post">{% csrf_token %}<input type="hidden" name="note" value="{{ note.pk }}">
+            <button class="danger" name="action" value="report">{% include "icon.html" with icon="flag" %} Report note</button>
+          </form>
+        {% endif %}
+      </div>
+    </details>
+  </header>
+  {% if note.own and detail and request.GET.edit %}
+    <form method="post" class="fields note-edit">{% csrf_token %}
+      <label for="edit-note">Edit your note</label>
+      <textarea id="edit-note" name="text" maxlength="280" rows="3" required>{{ request.POST.text|default:note.text }}</textarea>
+      <div class="row wrap">
+        <button class="btn small" name="action" value="edit">Save changes</button>
+        <a class="pill" href="{{ note_url }}{% if from_home %}?from=home{% endif %}">Cancel</a>
+      </div>
+    </form>
+  {% else %}
+    <p>{{ note.text }}</p>
+  {% endif %}
+  {% if note.own and detail and request.GET.delete %}
+    <form method="post" class="note-confirm">{% csrf_token %}
+      <p>Delete this note and its replies?</p>
+      <div class="row wrap">
+        <button class="btn small danger" name="action" value="delete">Delete permanently</button>
+        <a class="pill" href="{{ note_url }}{% if from_home %}?from=home{% endif %}">Cancel</a>
+      </div>
+    </form>
+  {% endif %}
+  {% if note.photo %}<img class="media note-photo" src="{% url 'unsaid_photo' note.pk %}" alt="{{ note.alt }}" loading="lazy">{% endif %}
+  {% if note.choices.all %}
+    <form method="post" class="note-poll">{% csrf_token %}
+      <input type="hidden" name="note" value="{{ note.pk }}"><input type="hidden" name="action" value="vote">
+      {% for choice in note.choices.all %}
+        <button class="pill" name="choice" value="{{ choice.pk }}" {% if note.mine.choice_id %}disabled{% endif %}>
+          <span>{{ choice.label }}</span><small>{% if note.mine.choice_id == choice.pk %}Your vote · {% endif %}{{ choice.score }}</small>
+        </button>
+      {% endfor %}
+    </form>
+  {% endif %}
+  <div class="note-actions" role="group" aria-label="Note actions">
+    <form method="post">{% csrf_token %}<input type="hidden" name="note" value="{{ note.pk }}">
+      <button name="action" value="{% if note.mine.liked %}unlike{% else %}like{% endif %}" aria-label="Like note" title="Like note" aria-pressed="{{ note.mine.liked|yesno:'true,false,false' }}">
+        {% include "icon.html" with icon="heart" %}{% if not user.profile.quiet %}<span>{{ note.like_count }}</span>{% endif %}
+      </button>
+    </form>
+    <a href="{% if not detail %}{{ note_url }}{% if home %}?from=home{% endif %}{% endif %}#anonymous-replies" aria-label="Replies" title="Replies">
+      {% include "icon.html" with icon="comment" %}{% if not user.profile.quiet %}<span>{{ note.reply_count }}</span>{% endif %}
+    </a>
+    <form method="post">{% csrf_token %}<input type="hidden" name="note" value="{{ note.pk }}">
+      <button name="action" value="{% if note.mine.saved %}unsave{% else %}save{% endif %}" aria-label="Save note" title="Save note" aria-pressed="{{ note.mine.saved|yesno:'true,false,false' }}">
+        {% include "icon.html" with icon="bookmark" %}<span class="note-action-label">Save</span>
+      </button>
+    </form>
+    <button type="button" data-share="{{ note_url }}" aria-label="Share note" title="Share note">{% include "icon.html" with icon="share" %}<span class="note-action-label">Share</span></button>
+  </div>
+  {% if not note.own or note.connections %}
+    <form method="post" class="note-connections">{% csrf_token %}<input type="hidden" name="note" value="{{ note.pk }}">
+      {% if note.own %}
+        {% for echo in note.connections %}
+          <div class="pair-action">
+            {% if echo.accepted %}
+              <a class="link" href="{% url 'profile' echo.reader.username %}">@{{ echo.reader.username }}</a>
+              <a class="pill" href="{% url 'chat' echo.reader.pk %}">Message</a>
+            {% else %}
+              <span>A reader wants to connect</span>
+              <button class="pill" name="action" value="accept" formaction="{% querystring echo=echo.pk %}">Reveal both handles</button>
+            {% endif %}
+            <button name="action" value="dismiss" formaction="{% querystring echo=echo.pk %}">{% if echo.accepted %}Disconnect{% else %}Dismiss{% endif %}</button>
+          </div>
+        {% endfor %}
+      {% elif note.connection %}
+        <div class="pair-action">
+          <a class="link" href="{% url 'profile' note.connection.username %}">@{{ note.connection.username }}</a>
+          <a class="pill" href="{% url 'chat' note.connection.pk %}">Message</a>
+          <button name="action" value="disconnect">Disconnect</button>
+        </div>
+      {% elif note.mine.offered %}
+        <div class="pair-action"><small>Waiting for mutual reveal</small><button name="action" value="disconnect">Cancel request</button></div>
+      {% else %}
+        <details>
+          <summary class="link">Ask to connect</summary>
+          <p>If they accept, you’ll both see each other’s handles.</p>
+          <button class="pill" name="action" value="offer">Agree and ask</button>
+        </details>
+      {% endif %}
+    </form>
+  {% endif %}
+</article>

@@ -1,6 +1,7 @@
-<div class="tabs">
+<div class="tabs" role="navigation" aria-label="Feeds">
     {% if user.is_authenticated %}<a href="?feed=for-you" {% if mode == "for-you" %}aria-current="page"{% endif %}>For you</a>
     <a href="?feed=following" {% if mode == "following" %}aria-current="page"{% endif %}>Following</a>{% endif %}
     <a href="?feed=new" {% if mode == "new" %}aria-current="page"{% endif %}>Latest</a>
     <a href="?feed=trending" {% if mode == "trending" %}aria-current="page"{% endif %}>Trending</a>
+    {% if on_home %}<a href="?feed=anonymous" {% if mode == "anonymous" %}aria-current="page"{% endif %}>Anonymous</a>{% endif %}
   </div>

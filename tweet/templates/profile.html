@@ -17,9 +17,14 @@
   <small>@{{ person.username }} · Joined {{ person.date_joined|date:"M Y" }}{% if p.private %} · Private{% endif %}</small>
   {% if allowed %}
     <p>{{ p.bio|linebreaksbr }}</p>
-    <div class="row muted">{{ p.location }} <a class="link" href="{{ p.website }}" rel="me noreferrer">{{ p.website }}</a></div>
+    {% if p.location or p.website %}
+      <div class="row muted">{{ p.location }}{% if p.website %}<a class="link" href="{{ p.website }}" rel="me noreferrer">{{ p.website }}</a>{% endif %}</div>
+    {% endif %}
   {% endif %}
-  <div class="row"><b>{{ followers }}</b> followers <b>{{ following }}</b> following</div>
+  <div class="profile-counts">
+    <span><strong>{{ followers }}</strong> follower{{ followers|pluralize }}</span>
+    <span><strong>{{ following }}</strong> following</span>
+  </div>
   <div class="tools">
     <button data-share="{{ request.path }}">Share</button>
     {% if user.is_authenticated and user != person %}

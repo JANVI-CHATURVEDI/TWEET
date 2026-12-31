@@ -1,0 +1,26 @@
+{% extends "layout.html" %}
+{% block title %}Anonymous conversation{% endblock %}
+{% block content %}
+{% if from_home %}
+  {% url 'tweet_list' as home_url %}
+  {% with back_url=home_url|add:"?feed=anonymous" %}{% include "shell/back.html" with href=back_url label="Anonymous feed" only %}{% endwith %}
+{% else %}
+  {% include "shell/back.html" with destination="unsaid" label="Unsaid" %}
+{% endif %}
+<h1>Anonymous conversation</h1>
+{% if error %}<p class="danger" role="alert">{{ error }}</p>{% endif %}
+{% include "community/note_card.html" with detail=True %}
+<section id="anonymous-replies">
+  <h2>Replies</h2>
+  <form class="anonymous-reply-form" method="post">{% csrf_token %}
+    <textarea name="reply_text" rows="2" required maxlength="200" aria-label="Reply" placeholder="Write a reply…">{% if action == "reply" and not request.POST.parent %}{{ request.POST.reply_text }}{% endif %}</textarea>
+    <div class="row wrap between">
+      <small>{% if note.own %}You’ll appear as Original poster.{% else %}Your name and avatar appear on replies.{% endif %}</small>
+      <button class="btn small" name="action" value="reply">Reply</button>
+    </div>
+  </form>
+  {% for reply in replies %}{% include "community/note_reply.html" %}
+  {% empty %}<p class="spark-empty">No replies yet.</p>{% endfor %}
+  {% include "social/pages.html" with pages=replies %}
+</section>
+{% endblock %}

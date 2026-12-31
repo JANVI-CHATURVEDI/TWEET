@@ -282,6 +282,17 @@ dialog img { max-width: 85vw; max-height: 80vh; display: block; }
 .inside .account .helptext { font-size: .85rem; color: var(--secondary); }
 .inside .account .errorlist { padding: 0; }
 .inside .profile > .row { flex-wrap: wrap; }
+.inside .profile .btn.secondary {
+  transition: background-color .16s ease;
+}
+.inside .profile .btn.secondary:is(:hover, :active) {
+  background: var(--subtle);
+  box-shadow: none;
+  transform: none;
+}
+.profile-counts { display:flex; flex-wrap:wrap; gap:6px 22px; margin-top:14px; color:var(--secondary); font-size:.9rem; }
+.profile-counts span { display:inline-flex; align-items:baseline; gap:5px; white-space:nowrap; }
+.profile-counts strong { color:var(--ink); font-weight:700; font-size:1rem; font-variant-numeric:tabular-nums; }
 .inside .auth .field button { justify-self: end; font-size: .84rem; }
 .inside .auth .row label { font-size: .85rem; }
 .inside a.box { display: flex; }
@@ -703,4 +714,8 @@ dialog img { object-fit: contain; }
 }
 @media(prefers-reduced-motion:reduce) {
   .back:hover .icon,.jump-row:hover > .i-chevron { transform:none; }
+}
+@media (max-width: 365px) {
+  .inside .column .home-title .tabs { column-gap: 4px; }
+  .inside .home-title .tabs a { font-size: .78rem; }
 }

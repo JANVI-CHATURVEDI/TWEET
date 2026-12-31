@@ -2,7 +2,7 @@ from datetime import timedelta
 from django.contrib import admin
 from django.contrib.auth.models import User
 from django.utils import timezone
-from .models import Comment, Follow, Like, Profile, Report, Tag, Tweet, Whisper
+from .models import Comment, Follow, Like, Profile, Report, Tag, Tweet, Whisper, WhisperReply
 
 
 @admin.register(Whisper)
@@ -10,6 +10,14 @@ class WhisperAdmin(admin.ModelAdmin):
     list_display = ("id", "author", "flagged", "hidden", "created_at")
     list_filter = ("flagged", "hidden")
     readonly_fields = ("author", "text")
+    ordering = ("-flagged", "-pk")
+
+
+@admin.register(WhisperReply)
+class WhisperReplyAdmin(admin.ModelAdmin):
+    list_display = ("id", "note_id", "author", "flagged", "hidden", "created_at")
+    list_filter = ("flagged", "hidden")
+    readonly_fields = ("note", "author", "parent", "text")
     ordering = ("-flagged", "-pk")
 
 

@@ -1,1 +1,1 @@
-<a class="back" href="{% url destination %}">{% include "icon.html" with icon="back" %}{{ label }}</a>
+<a class="back" href="{% if href %}{{ href }}{% else %}{% url destination %}{% endif %}">{% include "icon.html" with icon="back" %}{{ label }}</a>
