@@ -1,10 +1,26 @@
 {% extends "layout.html" %}
+{% load tweet_tags %}
 {% block title %}Conversation{% endblock %}
 {% block content %}
 {% include "feed_link.html" %}
 <h1>Conversation</h1>
-{% include "tweet_card.html" %}
-{% if tweet.kind == 'post' %}{% include "shell/updates.html" %}{% endif %}
+{% include "tweet_card.html" with in_conversation=True %}
+{% if tweet.kind == 'post' %}
+<section class="inspiration" id="inspired">
+  <div class="row between">
+    {% if inspirations %}<h2>What this <em>inspired</em></h2>{% endif %}
+    {% if tweet.user != user %}<a class="inspired-link" href="{% url 'tweet_create' %}?inspired={{ tweet.pk }}">{% include "icon.html" with icon="spark" %} This inspired me</a>{% endif %}
+  </div>
+  {% for work in inspirations %}
+    <article>
+      {% include "shell/person.html" with person=work.user %}
+      <a class="work" href="{% url 'tweet_detail' work.pk %}"><span>{{ work.text|truncatechars:175 }}</span>{% if work.photo %}<img loading="lazy" src="{% post_photo work %}" alt="{{ work.alt }}">{% endif %}</a>
+    </article>
+  {% endfor %}
+  {% if inspirations.has_previous %}<a class="pill" href="{% querystring works=inspirations.previous_page_number %}#inspired">Newer</a>{% endif %}
+  {% if inspirations.has_next %}<a class="pill" href="{% querystring works=inspirations.next_page_number %}#inspired">Older</a>{% endif %}
+</section>
+{% include "shell/updates.html" %}{% endif %}
 {% if tweet.user == user %}
 <details class="box"><summary>Activity & edit history</summary>
 <p>{{ tweet.views.count }} daily impressions</p>

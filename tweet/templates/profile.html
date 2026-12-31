@@ -13,7 +13,7 @@
       {% else %}{% include "social/relation.html" with action="follow" label="Follow" %}{% endif %}
     {% else %}<a href="{% url 'login' %}?next={{ request.path }}" class="btn small">Log in to follow</a>{% endif %}
   </div>
-  <h1>{{ p.display_name|default:person.username }}{% if p.verified %} <span class="link" title="Verified">✓</span>{% endif %}</h1>
+  <h1>{{ p.display_name|default:person.username }}{% if person|demo_creator %} <span class="demo-label">Demo</span>{% endif %}{% if p.verified %} <span class="link" title="Verified">✓</span>{% endif %}</h1>
   <small>@{{ person.username }} · Joined {{ person.date_joined|date:"M Y" }}{% if p.private %} · Private{% endif %}</small>
   {% if allowed %}
     <p>{{ p.bio|linebreaksbr }}</p>
@@ -23,7 +23,7 @@
   <div class="tools">
     <button data-share="{{ request.path }}">Share</button>
     {% if user.is_authenticated and user != person %}
-      <a href="/tweet/messages/{{ person.pk }}/">Message</a>
+      {% if not person|demo_creator %}<a href="/tweet/messages/{{ person.pk }}/">Message</a>{% endif %}
       {% if muted %}{% include "social/relation.html" with action="unmute" label="Unmute" %}{% else %}{% include "social/relation.html" with action="mute" label="Mute" %}{% endif %}
       {% if in_circle %}{% include "social/relation.html" with action="uncircle" label="Remove from circle" %}{% else %}{% include "social/relation.html" with action="circle" label="Add to circle" %}{% endif %}
       {% include "social/relation.html" with action="block" label="Block" %}

@@ -5,10 +5,23 @@ from django.urls import reverse
 from django.utils.html import format_html, format_html_join
 
 from tweet.context import spark_for, verifying_account_deletion
-from tweet.images import profile_url
+from tweet.images import profile_url, sample_url
 
 register = template.Library()
 register.filter("profile_url", profile_url)
+
+
+@register.simple_tag
+def post_photo(post, attachment=None):
+    file = attachment or post
+    return sample_url(file.photo) or reverse("post_image", args=[post.pk, attachment.pk] if attachment else [post.pk])
+
+
+@register.filter
+def demo_creator(person):
+    return person.email.endswith("@studio.tweet.invalid") and not person.has_usable_password()
+
+
 register.simple_tag(verifying_account_deletion)
 
 

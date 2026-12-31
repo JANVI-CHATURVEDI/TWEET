@@ -12,7 +12,7 @@ from django.views.decorators.http import require_POST
 from cloudinary.utils import private_download_url
 
 from .discovery import page_context
-from .images import local_image, local_response, store_image
+from .images import local_image, local_response, sample_url, store_image
 from .forms import CommentForm, Picture, TweetForm
 from .models import Attachment, Choice, Comment, Draft, Follow, Impression, PostWatch, Revision, Tag, Tweet
 from .selectors import people, replies, timeline, visible
@@ -78,6 +78,8 @@ def post_image(request, pk, attachment=None):
     photo = get_object_or_404(post.attachments, pk=attachment).photo if attachment else post.photo
     if not photo or post.kind == "repost":
         raise Http404
+    if sample := sample_url(photo):
+        return redirect(sample)
     if local_image(photo):
         return local_response(photo)
     if photo.type == "authenticated":
@@ -99,6 +101,8 @@ def compose(request, tweet_id=None):
         instance = get_object_or_404(Tweet, pk=tweet_id, user=user, hidden=False, removed=False)
         if instance.kind == "repost":
             raise Http404
+    elif "inspired" in request.GET:
+        root = get_object_or_404(visible(user).exclude(user=user), pk=object_id(request.GET["inspired"]), kind="post")
     elif "quote" in request.GET:
         root = get_object_or_404(visible(user), pk=object_id(request.GET["quote"]), kind="post")
     elif "draft" in request.GET:
@@ -145,7 +149,8 @@ def compose(request, tweet_id=None):
                 if not instance:
                     post.alerts_pending = post.publish_at > timezone.now()
                 if root:
-                    post.kind, post.reposted_from = "quote", root
+                    post.kind = "inspired" if "inspired" in request.GET else "quote"
+                    post.reposted_from = root
                 if instance and previous != post.text:
                     Revision.objects.create(tweet=post, text=previous)
                 if files:
@@ -169,14 +174,14 @@ def compose(request, tweet_id=None):
                                 mentions(part)
                     if not post.alerts_pending:
                         if root:
-                            notify(user, root.user, "quoted your post", post)
+                            notify(user, root.user, "was inspired by your post" if post.kind == "inspired" else "quoted your post", post)
                         mentions(post)
                 if draft:
                     draft.delete()
             if post.publish_at > timezone.now():
                 return redirect("drafts")
             return redirect("tweet_list")
-    return render(request, "tweet_form.html", {"form": form, "original": root, "draft": draft})
+    return render(request, "tweet_form.html", {"form": form, "original": root, "draft": draft, "inspired": root and "inspired" in request.GET})
 
 
 @login_required
@@ -209,6 +214,10 @@ def tweet_detail(request, pk, update_form=None):
     comments = comments.select_related("user__profile").annotate(
         hearts=Count("likes"), liked=Exists(Comment.likes.through.objects.filter(comment_id=OuterRef("pk"), user=user))
     ).order_by("-pk")
+    inspirations = None
+    if tweet.has_inspired:
+        works = visible(user).filter(kind="inspired", reposted_from=tweet).select_related("user__profile").order_by("-publish_at", "-pk")
+        inspirations = Paginator(works, 8).get_page(request.GET.get("works"))
     updates = None
     if tweet.kind == "post":
         parts = visible(user).filter(reposted_from=tweet, kind="update").order_by("-publish_at", "-pk")
@@ -217,7 +226,7 @@ def tweet_detail(request, pk, update_form=None):
             newest = updates.object_list[0].publish_at
             PostWatch.objects.filter(user=user, tweet=tweet, seen_at__lt=newest).update(seen_at=newest)
     return render(request, "tweet_detail.html", {
-        "updates": updates, "update_form": update_form,
+        "inspirations": inspirations, "updates": updates, "update_form": update_form,
         "tweet": tweet, "form": form, "comments": Paginator(comments, 30).get_page(request.GET.get("page")),
         "thread": timeline(user).filter(reposted_from=tweet, kind="thread").order_by("pk"),
         "likers": people(user).filter(like__tweet=tweet)[:50],

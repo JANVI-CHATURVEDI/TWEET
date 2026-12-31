@@ -12,13 +12,19 @@
   </div>
   {% include "shell/composer.html" %}
 {% else %}
-  <h1>Explore</h1>
+  <div class="explore-heading">
+    <h1>Explore</h1>
+    <div class="view-switch" role="group" aria-label="Explore view">
+      <a href="{% url 'explore' %}" {% if mode != "gallery" %}aria-current="page"{% endif %}>Feed</a>
+      <a href="{% url 'explore' %}?feed=gallery" {% if mode == "gallery" %}aria-current="page"{% endif %}>{% include "icon.html" with icon="photo" %} Gallery</a>
+    </div>
+  </div>
 {% endif %}
 {% if explore or not user.is_authenticated %}
   {% include "shell/search.html" %}
   {% if recent %}<div class="chips">{% for term in recent %}<a href="?q={{ term|urlencode }}">{{ term }}</a>{% endfor %}
   <form action="/tweet/clear-search/" method="post">{% csrf_token %}<button class="link">Clear history</button></form></div>{% endif %}
-  {% if not search_query %}
+  {% if not search_query and mode != "gallery" %}
     {% if topics %}
       <h2>Your topics</h2>
       <div class="chips">{% for tag in topics %}<form method="post" action="{% url 'topic' tag.pk %}">{% csrf_token %}
@@ -34,8 +40,8 @@
 {% if search_query %}
   <div class="row between context">Results for “{{ search_query }}” <a href="?">Clear</a></div>
   {% for person in matches %}<div class="box">{% include "shell/person.html" %}</div>{% endfor %}
-{% elif explore or not user.is_authenticated %}
+{% elif explore and mode != "gallery" %}
   {% include "shell/feeds.html" %}
 {% endif %}
-{% include "timeline.html" %}
+{% if mode == "gallery" %}{% include "shell/gallery.html" %}{% else %}{% include "timeline.html" %}{% endif %}
 {% endblock %}

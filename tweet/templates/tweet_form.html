@@ -2,17 +2,21 @@
 {% block title %}Compose{% endblock %}
 {% block content %}
 {% include "feed_link.html" %}
-<h1>{% if form.instance.pk %}Edit{% elif original %}Quote{% else %}New{% endif %} <em>post</em></h1>
+<h1>{% if form.instance.pk %}Edit{% elif inspired %}Inspired{% elif original %}Quote{% else %}New{% endif %} <em>post</em></h1>
 <form method="post" enctype="multipart/form-data" class="box fields compose" data-autosave="{% if not form.instance.pk %}{{ user.pk }}{% endif %}">
   {% csrf_token %}{{ form.non_field_errors }}
   <div class="row between">
     <label for="id_text" class="row">{% include "avatar.html" with person=user %}@{{ user.username }}</label>
     <output data-counter="id_text" for="id_text"></output>
   </div>
+  {% if inspired %}
+    <div class="credit-note">{% include "icon.html" with icon="spark" %}<div><b>Inspired by @{{ original.user.username }}</b><p>{{ original.text|truncatechars:105 }}</p>
+      <small>Share what you tried or made. Your post will link back to the original.</small></div></div>
+  {% endif %}
   {{ form.text }}{{ form.text.errors }}
   <div id="suggestions" class="chips" hidden></div>
   <div id="links"></div>
-  {% if original %}<p class="quote">@{{ original.user.username }} · {{ original.text }}</p>{% endif %}
+  {% if original and not inspired %}<p class="quote">@{{ original.user.username }} · {{ original.text }}</p>{% endif %}
   <div class="row wrap post-settings">
     <label>Audience {{ form.audience }}</label><label>Mood {{ form.mood }}</label>
   </div>

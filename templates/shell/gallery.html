@@ -1,0 +1,16 @@
+{% load tweet_tags %}
+<section class="gallery-feed" aria-label="Photo posts">
+  {% for post in tweets %}
+    <article>
+      <a href="{% url 'tweet_detail' post.pk %}" class="gallery-tile">
+        <img src="{% post_photo post %}" alt="{{ post.alt|default:'Post image' }}" loading="lazy">
+        {% if post.attachments.all %}<span>{% include "icon.html" with icon="photo" %} {{ post.attachments.all|length|add:1 }}</span>{% endif %}
+        <strong>{{ post.text|truncatewords:15 }}</strong>
+      </a>
+      <a class="gallery-credit" href="{% url 'profile' post.user.username %}">{% include "avatar.html" with person=post.user %} @{{ post.user.username }} {% if post.user|demo_creator %}<span class="demo-label">Demo</span>{% endif %}</a>
+    </article>
+  {% empty %}
+    <div class="empty"><h2>No pictures here yet</h2><a class="btn small" href="{% url 'tweet_create' %}">Share a photo</a></div>
+  {% endfor %}
+</section>
+{% if next_url %}<a class="btn secondary" href="{{ next_url }}">More photos</a>{% endif %}

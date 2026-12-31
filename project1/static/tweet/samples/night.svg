@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="540" viewBox="0 0 900 540">
+<defs><linearGradient id="night" x2="90%" y2="90%"><stop stop-color="#181544"/><stop offset="1" stop-color="#6937ce"/></linearGradient>
+<path id="star" d="M0-42Q3-2 35 0Q2 3 0 42Q-2 3-35 0Q-3-2 0-42Z" fill="#ffffbf"/></defs>
+<path fill="url(#night)" d="M0 0H900V540H0Z"/>
+<g transform="translate(450 270) rotate(-27)" stroke="#ffabac"><ellipse rx="353" ry="86" stroke-width="2" fill="none"/><ellipse rx="373" ry="97" stroke-width="2" fill="none"/><ellipse rx="393" ry="108" stroke-width="2" fill="none"/><ellipse rx="413" ry="119" stroke-width="2" fill="none"/>
+<circle r="199" fill="#ff866e" stroke="none"/><path fill="#ffb26f" d="M-198 0a198 198 0 0 1 396 0Z" stroke="none"/>
+<circle r="100" fill="#281950" stroke="none"/>
+<circle r="56" fill="#fae784" stroke="none"/><circle r="12" stroke="none" fill="#221844"/>
+<path d="M-381 0a381 118 0 0 0 762 0" stroke="#fff1c8" stroke-width="9" fill="none"/></g>
+<use href="#star" transform="translate(156 132) scale(1.35)"/><use href="#star" transform="translate(710 412) scale(1.35)"/><use href="#star" transform="translate(215 173) scale(0.56)"/><use href="#star" transform="translate(768 365) scale(0.56)"/><use href="#star" transform="translate(362 70) scale(0.56)"/><use href="#star" transform="translate(580 486) scale(0.56)"/><use href="#star" transform="translate(65 241) scale(0.56)"/><use href="#star" transform="translate(826 209) scale(0.56)"/>
+</svg>

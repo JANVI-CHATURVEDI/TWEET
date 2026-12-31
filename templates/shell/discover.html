@@ -7,6 +7,9 @@
   {% if page != 'updates' %}
     <a class="updates-shortcut" href="{% url 'updates' %}">{% include "icon.html" with icon="bell" %} Post updates {% if new_updates %}<strong class="fresh">New</strong>{% endif %}{% include "icon.html" with icon="arrow" %}</a>
   {% endif %}
+  {% if page == 'tweet_list' %}
+    <a class="updates-shortcut gallery-shortcut" href="{% url 'explore' %}?feed=gallery">{% include "icon.html" with icon="photo" %} Gallery {% include "icon.html" with icon="arrow" %}</a>
+  {% endif %}
   {% if trends %}
     <section class="topics">
       <div class="row between"><h2>Trending now</h2><a href="{% url 'explore' %}?feed=trending" aria-label="View trending posts">{% include "icon.html" with icon="arrow" %}</a></div>

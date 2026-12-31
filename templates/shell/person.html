@@ -1,8 +1,9 @@
-<a class="row author" href="{% url 'profile' person.username %}">
+{% load tweet_tags %}<a class="row author" href="{% url 'profile' person.username %}">
   {% include "avatar.html" %}
   <span class="byline">
     <strong>{{ person.profile.display_name|default:person.username }}</strong>
     {% if person.profile.verified %}<span class="verified" title="Verified" aria-label="Verified">{% include "icon.html" with icon="verified" %}</span>{% endif %}
     <small>@{{ person.username }}</small>
+    {% if person|demo_creator %}<span class="demo-label">Demo</span>{% endif %}
   </span>
 </a>

@@ -15,8 +15,9 @@ def publish_alerts():
         "publish_at", "pk").select_for_update(skip_locked=True)[:100]
     for post in posts:
         if visible(post.user).filter(pk=post.pk).exists():
-            if post.kind == "quote":
-                notify(post.user, post.reposted_from.user, "quoted your post", post)
+            if post.kind in ("quote", "inspired"):
+                action = "was inspired by your post" if post.kind == "inspired" else "quoted your post"
+                notify(post.user, post.reposted_from.user, action, post)
             mentions(post)
         post.alerts_pending = False
         post.save(update_fields=["alerts_pending"])

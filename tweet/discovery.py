@@ -50,7 +50,7 @@ def feed(request):
     query = request.GET.get("q", "").strip()[:120]
     explore = not user.is_authenticated or request.resolver_match.url_name == "explore" or bool(query)
     mode = request.GET.get("feed", "new" if explore else "for-you")
-    if mode not in {"new", "trending", "for-you", "following"} or (
+    if mode not in {"new", "trending", "for-you", "following", "gallery"} or (
             not user.is_authenticated and mode in {"for-you", "following"}):
         mode = "new"
     posts = timeline(user, feed=True)
@@ -79,7 +79,9 @@ def feed(request):
                 request.session["recent"] = [query] + [s for s in past if s != query][:6]
         mode = "new"
     ranked = False
-    if mode == "following":
+    if mode == "gallery":
+        posts = posts.exclude(photo__isnull=True).exclude(photo="").exclude(kind="repost")
+    elif mode == "following":
         posts = posts.filter(user_id__in=following(user)) if user.is_authenticated else posts.none()
     elif mode in ["for-you", "trending"]:
         ranked = True

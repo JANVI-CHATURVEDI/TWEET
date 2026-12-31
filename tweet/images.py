@@ -12,6 +12,7 @@ from django.core.files.uploadedfile import UploadedFile
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
+from django.templatetags.static import static
 from django.views.decorators.cache import never_cache
 from urllib3.exceptions import HTTPError
 
@@ -62,9 +63,20 @@ def local_response(photo):
     return response
 
 
+def sample_url(photo):
+    # Only bundled, intentionally public illustrations use this path.
+    key = getattr(photo, "public_id", "") or ""
+    if re.fullmatch(r"tweet-demo/[a-z0-9-]+", key):
+        return static("tweet/samples/" + key.split("/")[1] + ".svg")
+    return ""
+
+
 def profile_url(photo):
     if not photo:
         return ""
+    sample = sample_url(photo)
+    if sample:
+        return sample
     if local_image(photo):
         if settings.LOCAL_IMAGE_UPLOADS:
             return reverse("profile_image", args=[photo.public_id.split("/")[1]])

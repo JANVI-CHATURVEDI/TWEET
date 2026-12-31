@@ -16,6 +16,8 @@
   {% if request.resolver_match.url_name != 'landing' %}
     <link rel="stylesheet" href="{% static 'tweet/app.css' %}">
     <link rel="stylesheet" href="{% static 'tweet/stories.css' %}">
+    <link rel="stylesheet" href="{% static 'tweet/creative.css' %}">
+    <script defer src="{% static 'tweet/creative.js' %}"></script>
     <script defer src="{% static 'tweet/app.js' %}"></script>
     <script defer src="{% static 'tweet/feed.js' %}"></script>
   {% endif %}

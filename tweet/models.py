@@ -68,7 +68,8 @@ class Tweet(models.Model):
     tags = models.ManyToManyField(Tag, blank=True, related_name="tweets_tag_set")
     reposted_from = models.ForeignKey("self", on_delete=models.SET_NULL, null=True, blank=True, related_name="reposts")
     kind = models.CharField(max_length=8, default="post", choices=[
-        ("post", "Post"), ("repost", "Repost"), ("quote", "Quote"), ("thread", "Thread"), ("update", "Update")
+        ("post", "Post"), ("repost", "Repost"), ("quote", "Quote"), ("thread", "Thread"), ("update", "Update"),
+        ("inspired", "Inspired by")
     ])
 
     class Meta:

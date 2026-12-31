@@ -4,15 +4,22 @@ Tweet is a Django social app. The public landing page lives at `/` and the app l
 
 ## What you can do
 
+- Browse artwork in **Explore → Gallery** at `/tweet/explore/?feed=gallery`. For posts with two photos, select **Compare photos** and drag the divider or use the arrow keys.
+- Choose **Inspired me** on someone else's original post to publish a linked response. **What this inspired** lists responses visible to you. Both the source and the response must be accessible.
 - Open **Daily Spark** at `/tweet/spark/` to answer a rotating daily question and browse past answers. Each day runs on UTC. Answers are ordinary audience-controlled posts tagged `#DailySpark`.
 - Use the **•••** menu on an original post to add a follow-up or follow another person's post. See the author's **Series** profile tab or visit `/tweet/updates/`. Follow-ups inherit the initial audience and require access to the original. Opening the latest series page marks that post caught up.
 - Browse a post's photo gallery by swiping or using the arrow keys. Escape closes the viewer.
-
 - Compose threads, polls, quotes and posts with images. Save text drafts, schedule a post in UTC or answer the Daily Spark.
 - Browse For You, Following, Latest and Trending. Search people, tags and posts. Follow topics and save posts to collections.
 - Use private profiles, follow requests, Circles, mute controls, blocks and Quiet Mode. Manage active sessions and enable an authenticator app with recovery codes.
 - Receive notifications, manage message requests and chat with read receipts and typing indicators. Message attachments require an accepted conversation.
 - Track engagement, view a year in review, report content and appeal moderation decisions. Staff handle reports, verification and moderation in `/admin/`.
+
+## Optional sample community
+
+After migrations, run `python manage.py seed_studio` to check for account conflicts. Use `python manage.py seed_studio --apply` to insert six public profiles labeled Demo, 23 posts and 12 comments into the configured database. These are fictional examples with unusable passwords and disabled message requests. The import creates interactions only between the sample accounts. All artwork is served from `project1/static/tweet/samples/`.
+
+The command runs once in a transaction. It skips an existing complete set of demo accounts and refuses partial matches or handle collisions. It never refreshes timestamps, so Daily Spark examples and trends age normally.
 
 ## Local development
 
