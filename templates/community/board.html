@@ -1,0 +1,7 @@
+<a class="entry-link" href="{% url 'explore' %}">Find posts <span>Use ••• → Add to board</span></a>
+{% for item in items %}
+<form class="row between board-source" method="post">{% csrf_token %}<small>Saved by @{{ item.saved_by.username }}</small>
+{% if owner or item.saved_by_id == user.pk %}<input type="hidden" name="item" value="{{ item.pk }}"><button name="action" value="unpin">Remove from board</button>{% endif %}</form>
+{% include "tweet_card.html" with tweet=item.visible_post %}
+{% empty %}<p class="spark-empty">Nothing to show yet. Members can add posts here without changing who can see them.</p>{% endfor %}
+{% include "social/pages.html" with pages=items %}

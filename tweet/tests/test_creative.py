@@ -7,7 +7,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from tweet.images import sample_url
-from tweet.models import Alert, Attachment, Comment, Follow, Like, Tweet
+from tweet.models import Alert, Attachment, Comment, Follow, Like, Showcase, Tweet
 from tweet.selectors import timeline, visible
 
 
@@ -52,6 +52,8 @@ class StudioTests(TestCase):
         self.seed()
         self.assertEqual(User.objects.count(), 7)
         self.assertFalse(any(u.has_usable_password() for u in User.objects.exclude(pk=real.pk)))
+        call_command("seed_studio", apply=True, showcases=True, stdout=StringIO())
+        self.assertEqual(Showcase.objects.count(), 2)
         self.assertEqual(Tweet.objects.count(), 23)
         self.assertEqual(Comment.objects.count(), 12)
         self.assertEqual(Tweet.objects.filter(tags__name="dailyspark").count(), 7)

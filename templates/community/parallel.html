@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block title %}Parallel Lives{% endblock %}
+{% block content %}
+{% include "community/nav.html" %}
+<section class="feature-hero lemon">
+<svg class="feature-art" viewBox="0 0 158 125" aria-hidden="true"><g transform="rotate(9 75 85)"><circle cx="60" cy="73" r="48" fill="#ff8d6e"/><circle cx="105" cy="73" r="48" fill="#70a4ff"/><path d="M82.5 30a48 48 0 0 0 0 86 48 48 0 0 0 0-86" fill="#956bda"/><path d="M38 65v7m13-7v7m58-7v7m13-7v7M36 82q9 11 17 0m54 0q9 11 17 0" fill="none" stroke="#272039" stroke-width="5" stroke-linecap="round"/></g></svg>
+<h1>Parallel <em>Lives</em></h1><p>One question, two days lived differently. See where your week overlaps with someone else’s.</p>
+</section>
+<div class="spark-week">{% for d in days %}<a href="?day={{ d|date:'Y-m-d' }}" {% if day == d %}aria-current="date"{% endif %}><span>{{ d|date:'D' }}</span><strong>{{ d|date:'j' }}</strong></a>{% endfor %}</div>
+<div class="row between"><a class="link" href="{% url 'spark' %}">Daily Spark</a>{% if next_id %}<a class="pill" href="?day={{ day|date:'Y-m-d' }}&amp;with={{ next_id }}">Another perspective →</a>{% endif %}</div>
+{% for date,prompt,mine,theirs in pairs %}
+<section class="twin">
+<small>{{ date|date:"l, F j" }}</small><h2>{{ prompt }}</h2>
+<div class="twins">
+{% if mine %}{% include "community/answer.html" with item=mine %}{% else %}
+<a href="{% url 'spark' %}"><strong>Your side</strong><p>{% if day == today %}Share your answer →{% else %}You missed this one. Try today’s question →{% endif %}</p></a>
+{% endif %}
+{% if theirs %}{% include "community/answer.html" with item=theirs %}{% else %}<a href="{% url 'spark' %}?day={{ day|date:'Y-m-d' }}">No other answers for this day yet. Browse Daily Spark →</a>{% endif %}
+</div></section>
+{% endfor %}
+{% endblock %}

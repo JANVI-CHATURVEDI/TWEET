@@ -21,6 +21,47 @@ from .selectors import timeline, visible
 from .services import back, mentions
 
 
+@login_required
+def parallel(request):
+    """One visible answer per person per UTC day. No matching jobs or stored pairs."""
+    from django.db.models import Max
+    from django.db.models.functions import TruncDate
+    from .services import object_id
+
+    user = request.user
+    today = timezone.localdate()
+    start = timezone.make_aware(datetime.combine(today - timedelta(days=6), time.min))
+    answers = visible(user, feed=True).filter(kind="post", tags__name="dailyspark", publish_at__gte=start)
+    day = today
+    try:
+        selected = date.fromisoformat(request.GET.get("day", ""))
+        if start.date() <= selected <= today:
+            day = selected
+    except ValueError:
+        pass
+    stamp = timezone.make_aware(datetime.combine(day, time.min))
+    peers = answers.filter(publish_at__gte=stamp, publish_at__lt=stamp+timedelta(days=1)).exclude(user=user)
+    candidates = peers.values("user_id").annotate(latest=Max("pk")).order_by("-latest")
+    ids = [u["user_id"] for u in candidates[:40]]
+    if request.GET.get("with"):
+        peer_id = object_id(request.GET["with"])
+        if not peers.filter(user_id=peer_id).exists():
+            raise Http404
+    else:
+        peer_id = ids[0] if ids else None
+    next_id = ids[(ids.index(peer_id)+1) % len(ids)] if peer_id in ids and len(ids)>1 else None
+    paired = answers.filter(user_id__in=[user.pk, peer_id]).annotate(day=TruncDate("publish_at"))
+    last = paired.values("day", "user_id").annotate(latest=Max("pk")).values("latest")
+    rows = answers.filter(pk__in=last).select_related("user__profile")
+    entries = {(post.publish_at.date(), post.user_id): post for post in rows}
+    days = [today - timedelta(days=n) for n in range(7)]
+    pairs = [(d, spark_for(d), entries.get((d, user.pk)), entries.get((d, peer_id))) for d in days
+             if d == day or ((d, user.pk) in entries and (d, peer_id) in entries)]
+    pairs.sort(key=lambda item: item[0] != day)
+    return render(request, "community/parallel.html", {"pairs": pairs, "days": days, "day": day,
+                  "today": today, "next_id": next_id})
+
+
 class SparkAnswer(forms.Form):
     answer = forms.CharField(max_length=268, widget=forms.Textarea(attrs={
         "rows": 3, "placeholder": "Share your answer…", "aria-label": "Your answer",

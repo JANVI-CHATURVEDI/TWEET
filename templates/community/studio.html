@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% block title %}Studio{% endblock %}
+{% block content %}
+{% include "community/nav.html" %}
+<section class="feature-hero minty">
+<svg class="feature-art" viewBox="0 0 150 120" aria-hidden="true"><g transform="rotate(-10 75 65)"><rect x="15" y="24" width="124" height="93" rx="15" fill="#23463e"/><path d="M15 48h124" stroke="#88bcb4"/><path stroke="#ffe783" stroke-linecap="round" stroke-width="6" d="M29 37h1m10 0h1m10 0h1"/><path stroke="#98f5cc" stroke-width="7" fill="none" d="M55 65 38 80l17 14m40-29 17 15-17 14M80 60 68 99"/></g></svg>
+<h1>Creator <em>Studio</em></h1><p>Show what you’re building, from a clever little function to the finished project.</p>
+</section>
+<div class="row wrap between"><a class="btn small" href="{% url 'tweet_create' %}?studio=project">+ Showcase project</a><a class="pill" href="{% url 'tweet_create' %}?studio=code">Share code</a></div>
+<div role="navigation" class="tabs"><a href="?" {% if kind == 'project' %}aria-current="page"{% endif %}>Projects</a><a href="?tab=code" {% if kind == 'code' %}aria-current="page"{% endif %}>Code</a></div>
+{% include "timeline.html" %}
+{% endblock %}

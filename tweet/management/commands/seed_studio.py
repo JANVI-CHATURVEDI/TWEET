@@ -12,7 +12,7 @@ from django.utils import timezone
 
 from tweet.context import PROMPTS, spark_for
 from tweet.models import (Attachment, Choice, Comment, Follow, Like, PostWatch,
-                          Profile, Tag, Tweet, Vote)
+                          Profile, Showcase, Tag, Tweet, Vote)
 
 CREATORS = (
     ("mayaink", "Maya Iyer", "Kochi", "Illustrator. Currently drawing the same stretch of coast in every kind of light.", "dawn"),
@@ -59,14 +59,44 @@ def image(key, private=True):
     return CloudinaryImage("tweet-demo/" + key, format="svg", type="authenticated" if private else "upload")
 
 
+def add_showcases():
+    examples = (
+        ("arundraws", "A small experiment in drawing with code.", {
+            "kind": "project", "title": "Pocket Garden", "stack": "SVG · JavaScript · Print",
+            "language": "JavaScript",
+            "code": "const petals = Array.from({ length: 6 }, (_, i) => {\n  return 'rotate(' + (i * 60) + ')';\n});",
+        }),
+        ("mayaink", "Drawing the sea without any blue today.", {
+            "kind": "code", "title": "A little sea-glass palette", "language": "Python",
+            "code": 'coast = ["#164c42", "#459e74", "#d1e772"]\nfor shade in coast:\n    print(shade)',
+        }),
+    )
+    added = 0
+    for handle, prefix, fields in examples:
+        post = Tweet.objects.select_related("user").filter(
+            user__username=handle, user__email=handle+"@studio.tweet.invalid", text__startswith=prefix,
+            kind="post", hidden=False, removed=False).first()
+        if post and not post.user.has_usable_password():
+            _, created = Showcase.objects.get_or_create(tweet=post, defaults=fields)
+            added += int(created)
+    return added
+
+
 class Command(BaseCommand):
     help = "Add six labeled demo accounts and their artwork once. Preview unless --apply is supplied."
 
     def add_arguments(self, parser):
         parser.add_argument("--apply", action="store_true")
+        parser.add_argument("--showcases", action="store_true", help="Attach only the two Studio examples to existing demo posts.")
 
     @transaction.atomic
     def handle(self, *args, **options):
+        if options["showcases"]:
+            if options["apply"]:
+                self.stdout.write(f"Added {add_showcases()} Studio examples.")
+            else:
+                self.stdout.write("Use --showcases --apply to add Studio examples to existing demo posts.")
+            return
         handles = [row[0] for row in CREATORS]
         emails = [handle + "@studio.tweet.invalid" for handle in handles]
         existing = list(User.objects.annotate(handle=Lower("username"), address=Lower("email")).filter(
@@ -163,4 +193,5 @@ class Command(BaseCommand):
             (coast, (1, 2, 3, 4, 5)), (fruit, (0, 3, 4)), (radio, (0, 5)), (loop, (2, 5)),
             (walk, (0, 3)), (cup, (0, 1, 2)), (garden, (0, 2, 3)), (poll, (2,)),
         ) for i in indices])
+        add_showcases()
         self.stdout.write(f"Added {len(users)} demo profiles, {len(posts)} posts and {len(comments) + 1} comments.")

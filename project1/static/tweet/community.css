@@ -1,0 +1,80 @@
+.feature-nav,.feature-nav a,.pair-action,.entry-link,.room-head,.member-row,.work-meta { display:flex; align-items:center; gap:9px; }
+.feature-nav { margin:16px 0 22px; gap:7px; }
+.feature-nav a { flex:1; justify-content:center; white-space:nowrap; background:var(--subtle); padding:10px 4px; border-radius:13px; font-size:.9rem; font-weight:600; }
+.feature-nav i,.mask { display:inline-grid; place-items:center; font-style:normal; font-weight:800; width:26px; height:26px; border-radius:9px; background:#dfd3ff; color:#422885; transform:rotate(-7deg); }
+.feature-nav a:nth-child(2) i { background:#ffe795; color:#532919; transform:rotate(12deg) }
+.feature-nav a:last-child i { background:#b6efdf; color:#145449; font-size:.72rem; }
+.feature-nav a:is(:hover,[aria-current]),.entry-link:hover { background:var(--active); color:var(--link); }
+.feature-hero { position:relative; isolation:isolate; padding:26px; border-radius:22px; margin:18px 0; color:#191934; overflow:hidden; }
+.lavender { background:#e9e2ff; } .lemon { background:#fff0ae; } .minty { background:#ccf4e7; } .blush { background:#ffdfd9; }
+.feature-art { position:absolute; right:2%; bottom:-10px; width:29%; max-width:172px; z-index:-1; transition:transform .25s; }
+.feature-hero:hover .feature-art { transform:translateY(-5px) rotate(-4deg); }
+.inside .feature-hero h1 { color:inherit; font-size:clamp(2.2rem,4vw,3.1rem); letter-spacing:-.055em; margin:0 0 7px; }
+.feature-hero p { max-width:72%; color:inherit; margin:0; line-height:1.45; }
+.feature-hero em,.note-line>p,.twin p { font-family:"Instrument Serif",Georgia,serif; font-style:italic; font-weight:400; }
+.note-paper,.entry-link,.twin,.group-panel,.work-meta { padding:17px; border:1px solid var(--divider); border-radius:18px; margin:14px 0; }
+.inside .note-paper textarea { padding:4px; background:transparent; border:none; font-size:1rem; }
+.note-paper small { line-height:1.5; }
+.note-line { padding:22px 0; border-bottom:1px solid var(--divider); }
+.inside .note-line>p,.inside .twin p { font-size:1.65rem; line-height:1.27; margin:14px 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.note-line summary,.note-line button,.pair-action { font-size:.88rem; }
+.pair-action,.member-row { flex-wrap:wrap; margin-top:12px; }
+.mask { width:32px; height:32px; border-radius:50%; letter-spacing:2px; }
+.entry-link { font-weight:650; justify-content:space-between; padding:13px 16px; }
+.entry-link span { color:var(--link); font-size:.86rem; }
+.twin { margin:16px 0 24px; }
+.twin h2 { margin:6px 0 16px; font-size:1.25rem; }
+.twins { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.twins>a { padding:16px; border-radius:14px; background:var(--active); overflow-wrap:anywhere; }
+.twins>a+a { background:var(--subtle); }
+.twins>a:hover { outline:2px solid var(--link); }
+.twins .avatar { width:30px; height:30px; }
+.inside .twin p { font-size:1.38rem; margin-bottom:0; }
+@media(max-width:550px) {
+ .feature-nav { gap:4px; } .feature-nav a { gap:4px; font-size:.78rem; } .feature-nav i { width:20px;height:20px; }
+ .feature-hero { padding:19px; } .feature-hero p { font-size:.86rem; } .feature-art { right:0; }
+ .twins { grid-template-columns:1fr; } .twin { padding:12px; }
+}
+@media(max-width:370px) { .feature-nav i { display:none; } }
+
+.snippet { border-radius:16px; border:1px solid var(--divider); overflow:hidden; margin:14px 0; overflow-wrap:anywhere; }
+.snippet>div { padding:15px 17px; }
+.snippet>div:first-child { background:var(--subtle); }
+.snippet h3 { margin:4px 0 0; letter-spacing:-.03em; font-size:1.2rem; }
+.snippet a { color:var(--link); font-size:.9rem; font-weight:650; }
+.snippet .code-block,.inside .studio-fields textarea { background:#171d2f; color:#eceffd; font:14px/1.6 Consolas,monospace; letter-spacing:0; }
+.inside .studio-fields textarea { padding:15px; min-height:155px; white-space:pre; overflow:auto; }
+.code-block .row { font:600 .84rem "DM Sans",sans-serif; color:#cedafa; }
+.code-block pre { overflow:auto; max-height:340px; margin:10px 0 0; padding-bottom:6px; white-space:pre; }
+.code-block .comment { color:#a7b2cb; } .code-block .string { color:#8de5b7; } .code-block .token { color:#c2abff; }
+
+.room-head { margin:16px 0; }
+.room-head input { min-width:0; flex:1; }
+.entry-link>div,.room-title,.bubble-row>div,.member-row a { min-width:0; overflow-wrap:anywhere; }
+.entry-link span,.room-head button { flex:none; }
+.room-title { margin:20px 0; }
+.inside .room-title h1 { margin:0; }
+.group-panel summary { font-weight:600; }
+.group-panel details { font-size:.85rem; margin-top:14px; }
+.member-row button { margin-left:auto; }
+.bubble-row { display:flex; align-items:flex-start; gap:10px; margin:20px 0; }
+.bubble-row>div { max-width:82%; }
+.bubble-row .avatar { width:34px; height:34px; }
+.bubble-row.own { justify-content:flex-end; text-align:right; }
+.bubble-row button { font-size:.75rem; color:var(--secondary); }
+.bubble { padding:11px 15px; border-radius:4px 18px 18px; background:var(--subtle); margin:4px 0; text-align:left; white-space:pre-wrap; }
+.own .bubble { color:white; background:var(--accent); border-radius:18px 4px 18px 18px; }
+.send-line { position:sticky; bottom:0; padding:14px 0; background:var(--bg); }
+@media(max-width:760px) { .send-line { bottom:calc(60px + env(safe-area-inset-bottom)); } }
+
+.inside .studio-fields select,.inside .studio-fields select option { background-image:none; padding-inline:12px; }
+.inside .studio-fields select { width:100%; display:block; margin-top:6px; }
+@supports (appearance:base-select) { .inside .studio-fields select { appearance:base-select; display:flex; } }
+.board-pick { width:100%; text-align:left; }
+.board-source { margin:24px 0 0; font-size:.86rem; color:var(--secondary); }
+.board-source button { font-size:.8rem; }
+.group-panel,.entry-link,.room-head,.pair-action { overflow-wrap:anywhere; }
+.group-panel small { margin:0; }
+.inside .note-paper textarea { min-height:88px; resize:vertical; }
+.note-line :is(summary,button) { min-height:32px; display:inline-flex; align-items:center; }
+@media (max-width:550px) { .note-paper .btn { margin-top:5px; } .feature-nav { margin:12px 0 16px; } }

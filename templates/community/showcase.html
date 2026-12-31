@@ -1,0 +1,10 @@
+<section class="snippet">
+<div><small>{{ work.get_kind_display }}{% if work.stack %} · {{ work.stack }}{% endif %}</small><h3>{{ work.title }}</h3></div>
+{% if work.code %}
+<div class="code-block"><div class="row between"><b>{{ work.language }}</b><button type="button" data-snippet>Copy code</button></div><pre tabindex="0"><code data-language="{{ work.language }}">{{ work.code }}</code></pre></div>
+{% endif %}
+{% if work.repository or work.website %}<div class="row wrap">
+{% if work.repository %}<a href="{{ work.repository }}" rel="noopener noreferrer nofollow ugc" target="_blank">GitHub ↗</a>{% endif %}
+{% if work.website %}<a href="{{ work.website }}" rel="noopener noreferrer nofollow ugc" target="_blank">Visit project ↗</a>{% endif %}
+</div>{% endif %}
+</section>

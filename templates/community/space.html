@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+{% block title %}{{ room.name }}{% endblock %}
+{% block content %}
+<a class="link" href="{% url index %}">← {{ room.get_kind_display }}s</a>
+<div class="room-title"><h1>{{ room.name }}</h1><small>Created by @{{ room.owner.username }}</small></div>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% if not joined %}
+<form method="post" class="group-panel">{% csrf_token %}
+<h2>You’re invited</h2><p>Joining shares your handle with this {{ room.get_kind_display|lower }}. Members can see earlier contributions.</p>
+<button class="btn small" name="action" value="join">Join</button> <button class="pill" name="action" value="leave">Decline</button></form>
+{% else %}
+<details class="group-panel" {% if error or members|length == 1 %}open{% endif %}><summary>Members · {{ members|length }}{% if owner %} &amp; invitations{% endif %}</summary>
+{% for member in members %}<form method="post" class="member-row">{% csrf_token %}
+<a href="{% url 'profile' member.user.username %}">@{{ member.user.username }}</a>
+{% if not member.joined %}<small>Invited</small>{% endif %}
+{% if owner and member.user_id != user.pk %}<input type="hidden" name="member" value="{{ member.pk }}"><button name="action" value="remove" class="link">Remove</button>{% endif %}
+</form>{% endfor %}
+{% if owner %}
+<form method="post" class="room-head">{% csrf_token %}<input name="handle" placeholder="@handle" required maxlength="151" aria-label="Invite by handle"><button class="pill" name="action" value="invite">Invite</button></form>
+{% endif %}
+<details><summary class="danger">{% if owner %}Delete {{ room.get_kind_display|lower }}{% else %}Leave{% endif %}</summary>
+<form method="post">{% csrf_token %}{% if owner %}<button name="action" value="delete" class="danger">Permanently delete for everyone</button>{% else %}<button name="action" value="leave">Confirm leaving. Previous contributions stay visible.</button>{% endif %}</form></details>
+</details>
+{% if room.kind == "chat" %}
+<div id="group-log" aria-live="polite">{% include "community/messages.html" %}</div>
+<form method="post" class="room-head send-line">{% csrf_token %}
+<input required maxlength="1200" name="text" aria-label="Group message" placeholder="Write a message…" autocomplete="off"><button name="action" value="send" class="btn small">Send</button>
+</form>
+{% else %}{% include "community/board.html" %}{% endif %}
+{% endif %}
+{% endblock %}

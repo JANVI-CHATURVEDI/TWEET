@@ -22,6 +22,7 @@
 {% endif %}
 {% if explore or not user.is_authenticated %}
   {% include "shell/search.html" %}
+  {% if not search_query and mode != "gallery" %}{% include "community/nav.html" %}{% endif %}
   {% if recent %}<div class="chips">{% for term in recent %}<a href="?q={{ term|urlencode }}">{{ term }}</a>{% endfor %}
   <form action="/tweet/clear-search/" method="post">{% csrf_token %}<button class="link">Clear history</button></form></div>{% endif %}
   {% if not search_query and mode != "gallery" %}

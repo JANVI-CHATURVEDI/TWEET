@@ -2,7 +2,16 @@ from datetime import timedelta
 from django.contrib import admin
 from django.contrib.auth.models import User
 from django.utils import timezone
-from .models import Comment, Follow, Like, Profile, Report, Tag, Tweet
+from .models import Comment, Follow, Like, Profile, Report, Tag, Tweet, Whisper
+
+
+@admin.register(Whisper)
+class WhisperAdmin(admin.ModelAdmin):
+    list_display = ("id", "author", "flagged", "hidden", "created_at")
+    list_filter = ("flagged", "hidden")
+    readonly_fields = ("author", "text")
+    ordering = ("-flagged", "-pk")
+
 
 admin.site.site_header = "Tweet · Community operations"
 admin.site.index_title = "Moderation & accounts"

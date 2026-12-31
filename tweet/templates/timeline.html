@@ -1,7 +1,9 @@
 <div class="timeline">
   {% for tweet in tweets %}{% include "tweet_card.html" %}
   {% empty %}
-    {% if page == "spark" %}
+    {% if page == "studio" or tab == "projects" %}
+      <p class="spark-empty">Projects and code shared here will appear in Studio.</p>
+    {% elif page == "spark" %}
       <p class="spark-empty">{% if day == today %}No answers yet. Start today’s conversation.{% else %}No answers to show for this day.{% endif %}</p>
     {% elif tab == "series" %}
       <p class="spark-empty">Posts with updates will appear here.</p>

@@ -2,6 +2,7 @@
 {% block title %}Messages{% endblock %}
 {% block content %}
 <h1>Messages</h1>
+<a class="entry-link" href="{% url 'groups' %}">Group chats <span>Groups &amp; invites →</span></a>
 <form class="search"><input name="q" type="search" placeholder="Find a conversation" value="{{ query }}" aria-label="Find a conversation"><button aria-label="Search messages">{% include "icon.html" with icon="search" %}</button></form>
 <h2>Inbox</h2>
 {% for room in rooms %}

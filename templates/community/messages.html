@@ -1,0 +1,9 @@
+<div class="row between">{% if history.has_next %}<a class="link" href="?page={{ history.next_page_number }}">← Older messages</a>{% endif %}{% if history.has_previous %}<a class="link" href="?page={{ history.previous_page_number }}">Newer messages →</a>{% endif %}</div>
+{% for item in items %}
+<article class="bubble-row{% if item.sender_id == user.pk %} own{% endif %}">
+{% if item.sender_id != user.pk %}{% include "avatar.html" with person=item.sender %}{% endif %}
+<div><small>{% if item.sender_id == user.pk %}You{% else %}@{{ item.sender.username }}{% endif %} · {{ item.created_at|date:"M j, H:i" }}</small>
+<div class="bubble">{{ item.text }}</div>
+{% if item.sender_id == user.pk %}<form method="post">{% csrf_token %}<input type="hidden" name="message" value="{{ item.pk }}"><button name="action" value="unsend">Unsend</button></form>{% endif %}
+</div></article>
+{% empty %}<p class="spark-empty">Start the conversation. New members can read the history.</p>{% endfor %}

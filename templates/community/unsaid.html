@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+{% block title %}Unsaid{% endblock %}
+{% block content %}
+{% include "community/nav.html" %}
+<section class="feature-hero lavender">
+  {% include "community/eyes.html" %}
+  <h1>Un<em>said</em></h1>
+  <p>Say it without your name. Only the two of you see each other’s handles if you both agree.</p>
+</section>
+<form method="post" class="note-paper">{% csrf_token %}
+  <textarea required maxlength="280" rows="3" name="text" placeholder="Something I’ve never said out loud…" aria-label="Anonymous note">{{ request.POST.text }}</textarea>
+  {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+  <div class="row wrap between"><small>Visible to members. Staff can identify authors.<br>Leave out identifying details.</small><button class="btn small" name="action" value="write">Post anonymously</button></div>
+</form>
+<div role="navigation" class="tabs"><a href="?" {% if tab == 'recent' %}aria-current="page"{% endif %}>Recent</a><a href="?tab=mine" {% if tab == 'mine' %}aria-current="page"{% endif %}>My notes</a><a href="?tab=related" {% if tab == 'related' %}aria-current="page"{% endif %}>I relate</a></div>
+{% for note in notes %}
+<form method="post" class="note-line">{% csrf_token %}<input type="hidden" name="note" value="{{ note.pk }}">
+  <div class="row"><i class="mask" aria-hidden="true">••</i><b>{% if note.own %}Your note{% else %}Anonymous{% endif %}</b><small>{{ note.created_at|date:'M j' }}</small></div>
+  <p>{{ note.text }}</p>
+  <div class="row wrap"><small>{{ note.total }} relate{{ note.total|pluralize:'s,' }}</small>
+  {% if note.own %}
+    <details><summary>Delete</summary><button class="danger" name="action" value="delete">Delete this note and connections</button></details>
+  {% elif note.connection %}
+    <a class="link" href="{% url 'profile' note.connection.username %}">@{{ note.connection.username }}</a><a class="pill" href="{% url 'chat' note.connection.pk %}">Message</a>
+  {% elif note.personal.0.offered %}<small>Waiting for mutual reveal</small>
+  {% else %}
+    {% if not note.personal %}<button class="pill" name="action" value="relate">♡ I relate</button>{% endif %}
+    <details><summary class="link">Ask to connect</summary><p>If they accept, you’ll both see each other’s handles.</p><button class="pill" name="action" value="offer">Agree and ask</button></details>
+  {% endif %}
+  {% if not note.own %}
+    {% if note.personal %}<button class="link" name="action" value="undo">Remove reaction</button>{% endif %}
+    <details><summary>Report</summary><button class="danger" name="action" value="report">Send to moderators</button></details>
+  {% endif %}
+  </div>
+  {% if note.own %}{% for echo in note.personal %}
+    <div class="pair-action">
+      {% if echo.accepted %}<a class="link" href="{% url 'profile' echo.reader.username %}">@{{ echo.reader.username }}</a> <a class="pill" href="{% url 'chat' echo.reader.pk %}">Message</a>
+      {% else %}<span>Reader {{ forloop.counter }} wants to connect</span><button class="pill" name="action" value="accept" formaction="?tab={{ tab }}&amp;echo={{ echo.pk }}">Reveal both handles</button>{% endif %}
+      <button name="action" value="dismiss" formaction="?tab={{ tab }}&amp;echo={{ echo.pk }}">{% if echo.accepted %}Disconnect{% else %}Dismiss{% endif %}</button>
+    </div>
+  {% endfor %}{% endif %}
+</form>
+{% empty %}<div class="empty">Nothing here yet. Write a note or react to one in Recent.</div>{% endfor %}
+{% include "social/pages.html" with pages=notes %}
+{% endblock %}

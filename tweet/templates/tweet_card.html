@@ -20,6 +20,7 @@
           <form method="post" action="{% url 'react' tweet.pk 'pin' %}">{% csrf_token %}<button>{% include "icon.html" with icon="pin" %} {% if user.profile.pinned_id == tweet.pk %}Unpin{% else %}Pin to profile{% endif %}</button></form>
         {% endif %}
         {% if tweet.kind == "post" %}<a href="{% url 'tweet_create' %}?quote={{ tweet.pk }}">{% include "icon.html" with icon="comment" %} Quote post</a>{% endif %}
+        <a href="{% url 'save_to_board' tweet.pk %}">{% include "icon.html" with icon="bookmark" %} Add to board</a>
         <button type="button" data-copy="{% url 'tweet_detail' tweet.pk %}">{% include "icon.html" with icon="copy-link" %} Copy link</button>
         <hr>
         {% if tweet.user == user %}
@@ -38,6 +39,7 @@
         <a class="spark-source" href="{% url 'spark' %}?day={{ tweet.publish_at|date:'Y-m-d' }}">{% include "icon.html" with icon="spark" %} {{ tweet.publish_at|prompt_for_post }}</a>
       {% endif %}
       <p>{{ tweet.text|render_hashtags }}</p>
+      {% if tweet.showcase %}{% include "community/showcase.html" with work=tweet.showcase %}{% endif %}
       {% if tab == "series" %}<a class="link" href="{% url 'tweet_detail' tweet.pk %}#updates">Read updates →</a>{% endif %}
       {% if tweet.attachments.all %}<div class="media-grid">{% endif %}
       {% if tweet.photo %}<img class="media" src="{% post_photo tweet %}" alt="{{ tweet.alt|default:'Post photo' }}" loading="lazy">{% endif %}

@@ -213,3 +213,70 @@ class Report(models.Model):
         ("open", "Open"), ("resolved", "Resolved"), ("dismissed", "Dismissed"), ("appeal", "Appeal")
     ])
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class Whisper(models.Model):
+    flagged = models.BooleanField(default=False)
+    author = models.ForeignKey(User, on_delete=models.CASCADE)
+    text = models.CharField(max_length=280)
+    created_at = models.DateTimeField(auto_now_add=True)
+    hidden = models.BooleanField(default=False)
+
+
+class Echo(models.Model):
+    note = models.ForeignKey(Whisper, related_name="echoes", on_delete=models.CASCADE)
+    reader = models.ForeignKey(User, on_delete=models.CASCADE)
+    offered = models.BooleanField(default=False)
+    accepted = models.BooleanField(default=False)
+
+    class Meta:
+        unique_together = ("note", "reader")
+
+
+class Showcase(models.Model):
+    tweet = models.OneToOneField(Tweet, on_delete=models.CASCADE)
+    kind = models.CharField(max_length=8, choices=[("project", "Project"), ("code", "Code")])
+    title = models.CharField(max_length=70)
+    stack = models.CharField(max_length=90, blank=True)
+    repository = models.URLField(blank=True)
+    website = models.URLField(blank=True)
+    language = models.CharField(max_length=14, blank=True, choices=[
+        (label, label) for label in ("Python", "JavaScript", "TypeScript", "CSS", "SQL", "Java", "C++", "Plain text")
+    ])
+    code = models.TextField(max_length=4000, blank=True)
+
+
+class Space(models.Model):
+    kind = models.CharField(max_length=6, choices=[("chat", "Group chat"), ("board", "Shared board")])
+    name = models.CharField(max_length=55)
+    owner = models.ForeignKey(User, on_delete=models.CASCADE)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class Membership(models.Model):
+    space = models.ForeignKey(Space, on_delete=models.CASCADE, related_name="members")
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    joined = models.BooleanField(default=False)
+    last_read = models.PositiveBigIntegerField(default=0)
+
+    class Meta:
+        unique_together = ("space", "user")
+
+
+class GroupMessage(models.Model):
+    space = models.ForeignKey(Space, on_delete=models.CASCADE, related_name="messages")
+    sender = models.ForeignKey(User, on_delete=models.CASCADE)
+    text = models.CharField(max_length=1200)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["space", "-id"])]
+
+
+class BoardItem(models.Model):
+    space = models.ForeignKey(Space, on_delete=models.CASCADE, related_name="items")
+    tweet = models.ForeignKey(Tweet, on_delete=models.CASCADE)
+    saved_by = models.ForeignKey(User, on_delete=models.CASCADE)
+
+    class Meta:
+        unique_together = ("space", "tweet")

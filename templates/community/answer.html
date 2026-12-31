@@ -1,0 +1,1 @@
+<a href="{% url 'tweet_detail' item.pk %}"><div class="row wrap">{% include "avatar.html" with person=item.user %}<b>{% if item.user == user %}You{% else %}@{{ item.user.username }}{% endif %}</b></div><p>{{ item.text|cut:'#DailySpark' }}</p></a>

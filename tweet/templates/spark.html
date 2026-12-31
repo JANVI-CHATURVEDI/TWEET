@@ -29,6 +29,7 @@
   {% endif %}
 </section>
 <div class="row between spark-caption"><small>Answers include <b>#DailySpark</b></small><small>New prompt at 00:00 UTC</small></div>
+<a class="entry-link" href="{% url 'parallel' %}?day={{ day|date:'Y-m-d' }}">Parallel Lives <span>Compare answers →</span></a>
 <h2>Community answers</h2>
 {% include "timeline.html" %}
 {% endblock %}

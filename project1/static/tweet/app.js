@@ -404,6 +404,19 @@ async function refresh() {
     const data = await json('/tweet/activity/');
     badge.hidden = !data.alerts && !data.messages;
     badge.textContent = data.alerts + data.messages;
+    const group = one('#group-log');
+    if (group && !group.querySelector(':focus')) {
+      const response = await fetch(location.href, {headers: {'X-Tweet':'1'}});
+      if (response.ok && !response.redirected) {
+        const html = await response.text();
+        if (response.headers.get('X-Group-Log') === '1' && !group.querySelector(':focus')) {
+          const nearBottom = document.documentElement.scrollHeight - scrollY - innerHeight < 110;
+          const count = group.childElementCount;
+          group.innerHTML = html;
+          if (nearBottom && group.childElementCount > count) group.lastElementChild?.scrollIntoView({block:'nearest'});
+        }
+      } else if (response.status === 404 || response.redirected) location.reload();
+    }
     const chat = one('#conversation');
     if (chat && !chat.querySelector(':focus')) {
       const response = await fetch(location.href, {headers: {'X-Tweet':'1'}});

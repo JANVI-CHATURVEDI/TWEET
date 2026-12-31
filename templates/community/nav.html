@@ -1,0 +1,5 @@
+{% if user.is_authenticated %}<div role="navigation" class="feature-nav" aria-label="Community">
+<a href="{% url 'unsaid' %}" {% if page == "unsaid" %}aria-current="page"{% endif %}><i>••</i>Unsaid</a>
+<a href="/tweet/parallel/" {% if page == "parallel" %}aria-current="page"{% endif %}><i>∥</i>Parallel Lives</a>
+<a href="/tweet/studio/" {% if page == "studio" %}aria-current="page"{% endif %}><i>&lt;/&gt;</i>Studio</a>
+</div>{% endif %}

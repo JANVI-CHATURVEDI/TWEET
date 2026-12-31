@@ -2,8 +2,9 @@
 {% block title %}Compose{% endblock %}
 {% block content %}
 {% include "feed_link.html" %}
-<h1>{% if form.instance.pk %}Edit{% elif inspired %}Inspired{% elif original %}Quote{% else %}New{% endif %} <em>post</em></h1>
-<form method="post" enctype="multipart/form-data" class="box fields compose" data-autosave="{% if not form.instance.pk %}{{ user.pk }}{% endif %}">
+<h1>{% if form.instance.pk %}Edit{% elif studio_form %}{{ studio_form.instance.get_kind_display }}{% elif inspired %}Inspired{% elif original %}Quote{% else %}New{% endif %} <em>post</em></h1>
+{% if not form.instance.pk and not original and not draft and not studio_form %}{% include "community/nav.html" %}{% endif %}
+<form method="post" enctype="multipart/form-data" class="box fields compose" data-autosave="{% if not form.instance.pk and not studio_form %}{{ user.pk }}{% endif %}">
   {% csrf_token %}{{ form.non_field_errors }}
   <div class="row between">
     <label for="id_text" class="row">{% include "avatar.html" with person=user %}@{{ user.username }}</label>
@@ -13,6 +14,7 @@
     <div class="credit-note">{% include "icon.html" with icon="spark" %}<div><b>Inspired by @{{ original.user.username }}</b><p>{{ original.text|truncatechars:105 }}</p>
       <small>Share what you tried or made. Your post will link back to the original.</small></div></div>
   {% endif %}
+  {% if studio_form %}{% include "community/showcase_fields.html" %}<strong>Describe your work</strong>{% endif %}
   {{ form.text }}{{ form.text.errors }}
   <div id="suggestions" class="chips" hidden></div>
   <div id="links"></div>
@@ -43,7 +45,7 @@
   <progress hidden max="100" value="0" aria-label="Uploading"></progress>
   <div class="row wrap">
     <button class="btn">{% if form.instance.pk %}Save changes{% else %}Publish{% endif %}</button>
-    {% if not form.instance.pk and not original %}<button class="pill" name="draft" value="{{ draft.pk }}" formaction="{% url 'drafts' %}" title="Saves the text only">Save text draft</button>{% endif %}
+    {% if not form.instance.pk and not original and not studio_form %}<button class="pill" name="draft" value="{{ draft.pk }}" formaction="{% url 'drafts' %}" title="Saves the text only">Save text draft</button>{% endif %}
   </div>
 </form>
 {% endblock %}

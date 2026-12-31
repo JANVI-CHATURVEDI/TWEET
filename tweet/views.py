@@ -11,6 +11,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 from cloudinary.utils import private_download_url
 
+from .studio import ShowcaseForm
 from .discovery import page_context
 from .images import local_image, local_response, sample_url, store_image
 from .forms import CommentForm, Picture, TweetForm
@@ -36,6 +37,8 @@ def profile_view(request, username):
         posts = posts.filter(user=owner)
         if tab == "media":
             posts = posts.exclude(photo__isnull=True).exclude(photo="")
+        elif tab == "projects":
+            posts = posts.filter(showcase__isnull=False)
         elif tab == "series":
             updates = visible(viewer).filter(kind="update", reposted_from_id=OuterRef("pk"))
             posts = posts.filter(kind="post").filter(Exists(updates))
@@ -116,7 +119,12 @@ def compose(request, tweet_id=None):
     if instance:
         initial["photo"] = instance.photo
     form = TweetForm(request.POST if request.method == "POST" else None, request.FILES or None, instance=instance, initial=initial)
-    if request.method == "POST" and form.is_valid():
+    work = getattr(instance, "showcase", None)
+    kind = work.kind if work else (request.GET.get("studio") if not (instance or root or draft) else None)
+    studio_form = None
+    if kind in ("project", "code"):
+        studio_form = ShowcaseForm(request.POST if request.method == "POST" else None, instance=work, kind=kind)
+    if request.method == "POST" and form.is_valid() and (not studio_form or studio_form.is_valid()):
         files = request.FILES.getlist("photo")
         extras = []
         try:
@@ -157,6 +165,9 @@ def compose(request, tweet_id=None):
                     post.photo = files[0]
                     extras = files[1:]
                 post.save()
+                if studio_form:
+                    studio_form.instance.tweet = post
+                    studio_form.save()
                 if files:
                     post.attachments.all().delete()
                     for photo in extras:
@@ -181,7 +192,7 @@ def compose(request, tweet_id=None):
             if post.publish_at > timezone.now():
                 return redirect("drafts")
             return redirect("tweet_list")
-    return render(request, "tweet_form.html", {"form": form, "original": root, "draft": draft, "inspired": root and "inspired" in request.GET})
+    return render(request, "tweet_form.html", {"form": form, "studio_form": studio_form, "original": root, "draft": draft, "inspired": root and "inspired" in request.GET})
 
 
 @login_required

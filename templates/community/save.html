@@ -1,0 +1,13 @@
+{% extends "layout.html" %}
+{% block title %}Add to board{% endblock %}
+{% block content %}
+{% include "feed_link.html" %}
+<h1>Add to <em>board</em></h1>
+<div class="group-panel"><b>@{{ post.user.username }}</b><p>{{ post.text|truncatechars:160 }}</p><small>Only members with access to this post can see it on a board.</small></div>
+<form method="post">{% csrf_token %}
+{% for board in boards %}<button class="entry-link board-pick" name="board" value="{{ board.pk }}"><div>{{ board.name }}</div><span>Save here →</span></button>{% endfor %}
+</form>
+<h2>Create a shared board</h2>
+<form method="post" class="room-head">{% csrf_token %}<input required name="name" maxlength="55" aria-label="Board name" placeholder="Board name"><button class="btn small">Create &amp; save</button></form>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% endblock %}

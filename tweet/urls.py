@@ -1,8 +1,14 @@
 from allauth.account.views import SignupView
 from django.urls import path
-from . import accounts, activity, insights, discovery, images, social, views, stories
+from . import accounts, activity, discovery, images, insights, social, spaces, stories, studio, unsaid, views
 
 urlpatterns = [
+    path("boards/", spaces.spaces, {"kind": "board"}, name="boards"),
+    path("boards/save/<int:pk>/", spaces.save_to_board, name="save_to_board"),
+    path("groups/", spaces.spaces, {"kind": "chat"}, name="groups"),
+    path("spaces/<int:pk>/", spaces.space_detail, name="space"),
+    path("studio/", studio.studio, name="studio"),
+    path("unsaid/", unsaid.unsaid, name="unsaid"),
     path("analytics/", insights.analytics, name="analytics"),
     path("drafts/", views.drafts, name="drafts"),
     path("alerts/", activity.alerts, name="alerts"),
@@ -14,6 +20,7 @@ urlpatterns = [
     path("messages/<int:pk>/delete/", activity.delete_message, name="delete_message"),
 
     path("", discovery.feed, name="tweet_list"),
+    path("parallel/", stories.parallel, name="parallel"),
     path("spark/", stories.spark, name="spark"),
     path("updates/", stories.updates, name="updates"),
     path("<int:pk>/watch/", stories.watch, name="watch"),

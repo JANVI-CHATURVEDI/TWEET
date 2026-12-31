@@ -15,9 +15,22 @@ Tweet is a Django social app. The public landing page lives at `/` and the app l
 - Receive notifications, manage message requests and chat with read receipts and typing indicators. Message attachments require an accepted conversation.
 - Track engagement, view a year in review, report content and appeal moderation decisions. Staff handle reports, verification and moderation in `/admin/`.
 
+## Community features
+
+- **Unsaid** lives at `/tweet/unsaid/`. Members can publish five text notes per rolling day. The separate feed keeps notes out of regular profiles, search and Tweet APIs. Readers can relate without revealing a name. Asking to connect and accepting reveal handles to the pair. Undoing removes the in-app link but cannot erase what someone has seen. Operators can identify authors. Staff review flagged notes in Django admin under Whispers.
+- **Parallel Lives** pairs your Daily Spark answers with another member’s visible answers from the same UTC days over the past week. Switch dates or choose another perspective. No matching jobs run.
+- **Studio** supports project and code posts. Projects can include HTTPS demo and GitHub links. Snippets are limited to 4,000 characters and rendered as text with lightweight highlighting. Posts use the existing audience, scheduling and profile controls.
+- **Messages → Group chats** and **Bookmarks → Shared boards** use owner invitations. Each supports 12 people including pending invites, with up to ten of each owned per account. Joining grants access to previous contributions. Leaving keeps past contributions in place. Blocking another member hides their contributions. Blocking a room owner prevents access while the block applies.
+- Group messages are text only, up to 1,200 characters. New messages use the existing Channels connection with a periodic fallback. The standard single-process setup works for demos. Multiple server processes need the shared channel layer for live delivery.
+- Use **••• → Add to board** on a post. Shared boards store references to existing posts. A member must independently have access to each post. Removing it from a board preserves the original.
+
+Migrations 0016–0019 enable PostgreSQL row-level security on the seven new Django tables. Run migrations with the same table-owning role that runs the app. Access goes through Django.
+
 ## Optional sample community
 
 After migrations, run `python manage.py seed_studio` to check for account conflicts. Use `python manage.py seed_studio --apply` to insert six public profiles labeled Demo, 23 posts and 12 comments into the configured database. These are fictional examples with unusable passwords and disabled message requests. The import creates interactions only between the sample accounts. All artwork is served from `project1/static/tweet/samples/`.
+
+For existing demo accounts, `python manage.py seed_studio --showcases --apply` attaches two Studio examples to their original sample posts.
 
 The command runs once in a transaction. It skips an existing complete set of demo accounts and refuses partial matches or handle collisions. It never refreshes timestamps, so Daily Spark examples and trends age normally.
 

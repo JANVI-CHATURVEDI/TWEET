@@ -1,0 +1,12 @@
+<section class="fields studio-fields">
+{{ studio_form.non_field_errors }}
+<label>{{ studio_form.instance.get_kind_display }} title {{ studio_form.title }}</label>{{ studio_form.title.errors }}
+{% if studio_form.instance.kind == 'project' %}
+<label>Tools &amp; technologies (optional) {{ studio_form.stack }}</label>{{ studio_form.stack.errors }}
+<label>GitHub repository (optional) {{ studio_form.repository }}</label>{{ studio_form.repository.errors }}
+<label>Live project (optional) {{ studio_form.website }}</label>{{ studio_form.website.errors }}
+{% endif %}
+<label>Language {{ studio_form.language }}</label>{{ studio_form.language.errors }}
+<label>Code{% if studio_form.instance.kind == 'project' %} (optional){% endif %} {{ studio_form.code }}</label>{{ studio_form.code.errors }}
+<small>Up to 4,000 characters. Leave out keys and passwords.</small>
+</section>

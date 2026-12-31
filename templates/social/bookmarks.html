@@ -2,6 +2,7 @@
 {% block title %}Bookmarks{% endblock %}
 {% block content %}
 <h1>Bookmarks</h1>
+<a class="entry-link" href="{% url 'boards' %}">Shared boards <span>Collect together →</span></a>
 <form class="search"><input name="q" type="search" value="{{ query }}" placeholder="Search bookmarks" aria-label="Search bookmarks">
   <input type="hidden" name="collection" value="{{ collection }}"><button aria-label="Search saved posts">{% include "icon.html" with icon="search" %}</button></form>
 <div class="chips"><a href="?">All saved</a>{% for label in collections %}<a href="?collection={{ label|urlencode }}">{{ label }}</a>{% endfor %}</div>
