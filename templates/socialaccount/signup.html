@@ -1,0 +1,16 @@
+{% extends "account/entry.html" %}
+{% block title %}Choose your handle{% endblock %}
+{% block heading %}<h1>Choose your <em>handle</em></h1>{% endblock %}
+{% block provider %}{% endblock %}
+{% block credentials %}
+  <form method="post" class="fields">
+    {% csrf_token %}
+    {{ form.signup_id }}
+    <p>No Tweet account is linked to <strong class="google-address">{{ form.email.value }}</strong> yet.
+      Pick a public handle to create one.</p>
+    {{ form.non_field_errors }}{{ form.email.errors }}
+    {% include "account/input.html" with field=form.username label="Handle" %}
+    <button type="submit" class="btn primary">Create account {% include "icon.html" with icon="arrow" %}</button>
+  </form>
+{% endblock %}
+{% block switch %}Already on Tweet? <a href="{% url 'account_login' %}">Use another login</a>{% endblock %}

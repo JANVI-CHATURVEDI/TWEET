@@ -1,0 +1,4 @@
+{% load i18n %}{% autoescape off %}{% block content %}{% endblock %}
+
+{% translate "The Tweet team" %}
+{% endautoescape %}

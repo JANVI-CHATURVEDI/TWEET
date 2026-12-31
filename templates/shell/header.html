@@ -1,0 +1,14 @@
+<header class="topbar">
+  <div class="frame">
+    {% include "brand.html" %}
+    {% include "shell/search.html" %}
+    <div class="utilities row">
+      {% include "theme_switch.html" %}
+      <a class="round badge" href="/tweet/alerts/" aria-label="Notifications">{% include "icon.html" with icon="bell" %}<b data-unread hidden></b></a>
+      <a class="round profile-avatar" href="{% url 'profile' user.username %}" aria-label="My profile" title="My profile"{% if profile_user == user %} aria-current="page"{% endif %}>
+        {% include "avatar.html" with person=user %}
+      </a>
+      <button class="round menu-switch" aria-label="Menu" aria-expanded="false" aria-controls="navigation">{% include "icon.html" with icon="menu" %}</button>
+    </div>
+  </div>
+</header>

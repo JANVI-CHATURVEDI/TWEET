@@ -1,0 +1,12 @@
+<div class="timeline">
+  {% for tweet in tweets %}{% include "tweet_card.html" %}
+  {% empty %}
+    <section class="empty">
+      {% load static %}<img width="66" height="62" src="{% static 'tweet/bird.svg' %}" alt="">
+      <h2>{% if search_query or query %}No matching posts{% elif page == "bookmarks" %}No bookmarks here{% elif mode == "following" %}Follow people to see their posts{% else %}No tweets yet{% endif %}</h2>
+      <a class="btn small secondary" href="{% url 'explore' %}">Explore</a>
+    </section>
+  {% endfor %}
+  {% if next_url %}<a class="btn secondary" href="{{ next_url }}">More posts</a>{% endif %}
+  {% include "social/pages.html" with pages=pages %}
+</div>

@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+{% block title %}Messages · {{ peer.username }}{% endblock %}
+{% block content %}
+<a class="back row" href="{% url 'inbox' %}">← Inbox</a>
+{% include "shell/person.html" with person=peer %}
+<div id="conversation">{% include "social/conversation.html" %}</div>
+{% if error %}<p class="danger">{{ error }}</p>{% endif %}
+{% if not allowed %}<p>Message requests are off.</p>
+{% elif room and not room.accepted %}
+  {% if room.initiator == user %}<p>Waiting for your request to be accepted.</p>
+  {% else %}<form class="tools" method="post">{% csrf_token %}<button name="accept">Accept request</button><button name="decline">Decline</button></form>{% endif %}
+{% else %}
+<form class="fields box" method="post" enctype="multipart/form-data" data-room="{{ room.pk }}">
+  {% csrf_token %}
+  <textarea name="text" aria-label="Message" maxlength="2000" placeholder="Write a message…"></textarea>
+  <input type="file" name="photo" accept="image/*" aria-label="Photo">
+  <button class="btn">Send{% if not room %} message{% endif %}</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,9 @@
+{% load tweet_tags %}<div class="field">
+  <label for="id_{{ field.name }}">{{ label }} <span class="muted">(optional)</span></label>
+  <div class="upload">
+    <img class="{% if field.name == 'avatar' %}avatar{% else %}media{% endif %}" alt="{{ label }} preview"
+         {% if current %}src="{{ current|profile_url }}"{% else %}hidden{% endif %}>
+    <input type="file" accept="image/*" name="{{ field.name }}" id="id_{{ field.name }}">
+  </div>
+  {{ field.errors }}
+</div>

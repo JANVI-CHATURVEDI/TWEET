@@ -1,15 +1,38 @@
 {% extends "layout.html" %}
-{% load widget_tweaks %}
-{% load static %}  {# Load static for any static images like placeholders #}
-
-{% block title %}Tweets{% endblock title %}
-
+{% block title %}{% if explore %}Explore{% else %}Home{% endif %}{% endblock %}
 {% block content %}
-<div class="flex flex-col space-y-4 max-w-2xl mx-auto px-2">
-
-    {% for tweet in tweets %}
-        {% include "tweet_card.html" %}
-    {% endfor %}
-
-</div>
+{% if user.is_authenticated and not explore %}
+  <div class="home-title">
+    <a class="mobile-spark" href="{% url 'tweet_create' %}?spark=1">{% include "icon.html" with icon="spark" %} Daily Spark</a>
+    <h1>Home<svg viewBox="0 0 26 24" aria-hidden="true"><path d="M4 13 6 2m5 14L21 6m-6 15 9-1"/></svg></h1>
+    {% include "shell/feeds.html" %}
+  </div>
+  {% include "shell/composer.html" %}
+{% else %}
+  <h1>Explore</h1>
+{% endif %}
+{% if explore or not user.is_authenticated %}
+  {% include "shell/search.html" %}
+  {% if recent %}<div class="chips">{% for term in recent %}<a href="?q={{ term|urlencode }}">{{ term }}</a>{% endfor %}
+  <form action="/tweet/clear-search/" method="post">{% csrf_token %}<button class="link">Clear history</button></form></div>{% endif %}
+  {% if not search_query %}
+    {% if topics %}
+      <h2>Your topics</h2>
+      <div class="chips">{% for tag in topics %}<form method="post" action="{% url 'topic' tag.pk %}">{% csrf_token %}
+        <a href="{% url 'tagged_tweets' tag.name %}">#{{ tag.name }}</a>
+        <button class="link" aria-label="Unfollow {{ tag.name }}" name="enabled" value="0">&times;</button>
+      </form>{% endfor %}</div>
+      <h2>Trending now</h2>
+    {% endif %}
+    <div class="chips">{% for tag in trends %}<a href="{% url 'tagged_tweets' tag.name %}">#{{ tag.name }}</a>{% endfor %}</div>
+    {% if suggestions %}<details class="box"><summary>Discover people</summary>{% for person in suggestions %}{% include "shell/person.html" %}{% endfor %}</details>{% endif %}
+  {% endif %}
+{% endif %}
+{% if search_query %}
+  <div class="row between context">Results for “{{ search_query }}” <a href="?">Clear</a></div>
+  {% for person in matches %}<div class="box">{% include "shell/person.html" %}</div>{% endfor %}
+{% elif explore or not user.is_authenticated %}
+  {% include "shell/feeds.html" %}
+{% endif %}
+{% include "timeline.html" %}
 {% endblock %}

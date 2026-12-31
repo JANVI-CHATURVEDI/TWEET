@@ -1,0 +1,6 @@
+{% extends "email/base.html" %}
+{% block content %}
+  <p style="margin:0;overflow-wrap:anywhere;word-break:break-word;">{{ body|force_escape|linebreaksbr }}</p>
+  {% if action_url %}{% include "email/action.html" %}{% endif %}
+{% endblock %}
+{% block footer %}{% endblock %}

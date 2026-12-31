@@ -1,0 +1,12 @@
+<div class="field">
+  {{ field.label_tag }}
+  {{ field }}
+  {% if field.help_text %}
+    <div class="hint" id="{{ field.auto_id }}_helptext">
+      {% if field.name == "password1" %}Use at least 8 characters. Avoid common passwords, personal details, and all numbers.
+      {% elif field.name == "username" %}Letters, numbers, and @ . + - _ are allowed.
+      {% else %}{{ field.help_text }}{% endif %}
+    </div>
+  {% endif %}
+  {{ field.errors }}
+</div>

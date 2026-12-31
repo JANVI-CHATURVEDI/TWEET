@@ -1,0 +1,13 @@
+{% extends "account/email/base_message.txt" %}
+{% load i18n %}
+{% block content %}{% if code %}{% translate "Enter this code in Tweet to verify your email address:" %}
+
+{{ code }}
+
+{% translate "This code expires shortly. Keep it private." %}{% else %}{% translate "Open the link below and select Confirm in Tweet to verify your email address:" %}
+
+{{ activate_url }}{% if "://127.0.0.1:" in activate_url or "://localhost:" in activate_url %}
+
+{% translate "Open this link on the computer running Tweet." %}{% endif %}{% endif %}
+
+{% translate "If you didn’t request this email, you can ignore it." %}{% endblock %}

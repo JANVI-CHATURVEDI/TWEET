@@ -1,0 +1,1 @@
+{% load i18n %}{% if reauthentication %}{% translate "Your Tweet verification code" %}{% else %}{% translate "Your Tweet sign-in code" %}{% endif %}

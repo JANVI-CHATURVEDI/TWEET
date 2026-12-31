@@ -1,0 +1,5 @@
+<form method="post" class="fields" action="{% url 'appeal' kind item.pk %}">
+  {% csrf_token %}<blockquote>{{ item.text }}</blockquote>
+  <label>Why should this {{ kind }} be restored?<textarea name="reason" required maxlength="500" rows="2"></textarea></label>
+  <button class="pill">Request review</button>
+</form>

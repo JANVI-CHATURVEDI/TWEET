@@ -1,0 +1,29 @@
+<aside class="discover" aria-label="Discover">
+  <section class="spark-box">
+    <h2>{% include "icon.html" with icon="spark" %} Daily Spark</h2>
+    <p>{{ spark }}</p>
+    <a class="btn small" href="{% url 'tweet_create' %}?spark=1">Answer {% include "icon.html" with icon="arrow" %}</a>
+  </section>
+  {% if trends %}
+    <section class="topics">
+      <div class="row between"><h2>Trending now</h2><a href="{% url 'explore' %}?feed=trending" aria-label="View trending posts">{% include "icon.html" with icon="arrow" %}</a></div>
+      {% for t in trends %}
+        <a class="trend" href="{% url 'tagged_tweets' t.name %}"><span class="rank">0{{ forloop.counter }}</span><strong>#{{ t.name }}</strong><small>{{ t.n }} post{{ t.n|pluralize }}</small></a>
+      {% endfor %}
+    </section>
+  {% endif %}
+  {% if suggestions %}
+    <section class="suggested">
+      <h2>Who to follow</h2>
+      {% for person in suggestions %}
+      <div class="recommend">
+        {% include "shell/person.html" %}
+        <form action="{% url 'relationship' person.pk 'follow' %}" method="post">{% csrf_token %}
+          <button class="follow" aria-label="Follow {{ person.username }}">Follow</button>
+        </form>
+      </div>
+      {% endfor %}
+    </section>
+  {% endif %}
+  <small class="fineprint"><a href="/#faq">Help</a> · <a href="/">About Tweet</a> · © {% now "Y" %} Tweet</small>
+</aside>

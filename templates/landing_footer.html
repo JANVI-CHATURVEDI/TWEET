@@ -1,0 +1,59 @@
+<footer id="footer" class="play-footer">
+  <div class="play-inner">
+    <div class="play-top">
+      <div class="play-invite">
+        <h2>Your <em>turn.<svg viewBox="0 0 168 19" aria-hidden="true"><path d="M3 14Q76 -2 165 6Q73 5 18 17Q65 6 128 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></em></h2>
+        {% if user.is_authenticated %}
+          <a class="btn" href="{% url 'tweet_create' %}">Write a tweet {% include "icon.html" with icon="arrow" %}</a>
+        {% else %}
+          <a class="btn" href="{% url 'register' %}">Join Tweet {% include "icon.html" with icon="arrow" %}</a>
+        {% endif %}
+      </div>
+      <div class="play-links">
+        <a href="{% url 'explore' %}">Explore</a>
+        <a href="#how">How it works</a>
+        <a href="#faq">FAQ</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'tweet_list' %}">Home</a>
+        {% else %}
+          <a href="{% url 'login' %}">Log in</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="play-stage">
+      <svg class="play-trail" viewBox="0 0 460 170" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
+        <path d="M7 148C58 57 240 99 215 30C196 -25 121 37 191 86C249 126 314 3 448 82" stroke-dasharray="10 13"/>
+      </svg>
+      <svg class="play-stars" viewBox="0 0 1240 350" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M153 -41q0 27 -25 30q23 1 25 28q1 -24 26 -28q-24 -4 -26 -30Z" fill="#ffdb47" stroke="#17151c"/>
+        <path d="M111 -25v17m-9 -9h18M813 -4v26m-13 -13h26M1197 45v20m-10 -10h20"/>
+        <path d="M1016 -7q-1 29 -24 27q23 4 24 28q4 -25 24 -28q-22 -2 -24 -27Z" fill="#ffdb47" stroke="#17151c"/>
+      </svg>
+      <svg class="play-word" viewBox="0 0 1240 350" aria-hidden="true">
+        <defs>
+          <path id="tweet-t" d="M43 9H132V81H195V149H132V234Q132 267 166 267H196V340H143Q43 340 43 245V149H1V81H43Z"/>
+          <path id="tweet-e" fill-rule="evenodd" d="M269 230H90Q95 280 148 280Q181 280 193 257H271Q247 347 141 347Q4 347 4 210Q4 75 139 75Q281 75 269 230ZM91 181H187Q182 139 139 139Q99 139 91 181Z"/>
+        </defs>
+        <use href="#tweet-t" transform="scale(.94 1)"/>
+        <path transform="translate(25 0) scale(.91 1)" d="M184 81H273L305 235L345 81H421L461 235L494 81H580L509 340H419L382 201L345 340H256Z"/>
+        <use href="#tweet-e" transform="translate(531 0) scale(.94 1)"/>
+        <use href="#tweet-e" transform="translate(791 0) scale(.94 1)"/>
+        <use href="#tweet-t" transform="translate(1055 0) scale(.94 1)"/>
+      </svg>
+      {% include "footer_bird.html" %}
+      {% include "footer_stickers.html" %}
+    </div>
+    <div class="play-base">
+      <small>© {% now "Y" %} Tweet</small>
+      <p class="play-hint" hidden>
+        <svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="m4 3 19 9-8 2 6 8-4 3-6-9-5 6Z" fill="#ffe45d" stroke="#171524" stroke-width="2" stroke-linejoin="round"/></svg>
+        Drag &amp; toss
+      </p>
+      <button type="button" class="shuffle" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 4-3m5-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg>
+        Shuffle stickers
+      </button>
+      <a class="play-up" href="#top" aria-label="Back to top" title="Back to top">{% include "icon.html" with icon="arrow" %}</a>
+    </div>
+  </div>
+</footer>

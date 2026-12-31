@@ -1,0 +1,9 @@
+{% extends "account/email/base_message.txt" %}
+{% load i18n %}
+{% block content %}{% if reauthentication %}{% translate "Enter this code on the verification screen in Tweet to confirm your identity:" %}{% else %}{% translate "Enter this code on the sign-in screen in Tweet:" %}{% endif %}
+
+{{ code }}
+
+{% translate "This code expires shortly. Keep it private." %}
+
+{% translate "If you didn’t request this code, you can ignore this email." %}{% endblock %}

@@ -1,0 +1,13 @@
+{% if user.is_authenticated %}
+<form method="post" data-react="{{ action }}" action="{% url 'react' tweet.pk action %}">
+  {% csrf_token %}
+  <input type="hidden" name="enabled" value="{{ active|yesno:'0,1' }}">
+  <button aria-label="{{ title }}" aria-pressed="{{ active|yesno:'true,false' }}">
+    {% include "icon.html" %}{% if not user.profile.quiet and action != "bookmark" %}<span>{{ count }}</span>{% endif %}
+  </button>
+</form>
+{% else %}
+<a aria-label="Log in to {{ title }}" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">
+  {% include "icon.html" %} {{ count }}
+</a>
+{% endif %}

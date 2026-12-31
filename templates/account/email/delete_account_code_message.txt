@@ -1,0 +1,11 @@
+{% extends "account/email/base_message.txt" %}
+{% load i18n %}
+{% block content %}{% translate "Enter this code on the account deletion screen in Tweet:" %}
+
+{{ code }}
+
+{% translate "Submitting this code will permanently delete your Tweet account." %}
+
+{% translate "This code expires shortly. Keep it private." %}
+
+{% translate "If you didn't request account deletion, you can ignore this email." %}{% endblock %}

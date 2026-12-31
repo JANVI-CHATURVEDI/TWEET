@@ -1,0 +1,26 @@
+{% extends "layout.html" %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<h1>Analytics</h1>
+<div class="tabs"><a href="?days=7" {% if days == 7 %}aria-current="page"{% endif %}>7 days</a><a href="?days=30" {% if days == 30 %}aria-current="page"{% endif %}>30 days</a><a href="?period=year" {% if year %}aria-current="page"{% endif %}>Year in review</a></div>
+{% if year %}<h2>Your {{ year }} so far</h2>{% endif %}
+<div class="stat-grid">{% for label,n in stats.items %}<div><small>{{ label }}</small><strong>{{ n }}</strong></div>{% endfor %}</div>
+{% if year %}
+  {% if topics %}
+    <h2>Favorite topics</h2>
+    <div class="chips">{% for t in topics %}<a href="{% url 'tagged_tweets' t.name %}">#{{ t.name }} ({{ t.n }})</a>{% endfor %}</div>
+  {% endif %}
+  <h2>Top posts this year</h2>
+{% else %}
+<h2>Daily post views</h2>
+<div class="box view-chart">
+  <p class="muted">One detail view per signed-in reader per post each day. Engagement divides likes, replies and reposts by these views.</p>
+  <div class="plot">
+  {% for day,n in chart %}<div class="bar" title="{{ day }} · {{ n }} views"><svg viewBox="0 0 10 {{ peak }}" preserveAspectRatio="none" role="img" aria-label="{{ day }} · {{ n }} views"><rect width="10" height="{{ n }}"/></svg></div>{% endfor %}
+  </div>
+  <div class="axis">{% for day,n in chart %}{% if forloop.first or forloop.last or days == 7 %}<small>{{ day|date:"M j" }}</small>{% endif %}{% endfor %}</div>
+</div>
+<h2>Top posts of all time</h2>
+{% endif %}
+{% include "timeline.html" %}
+{% endblock %}

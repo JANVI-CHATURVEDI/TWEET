@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+{% load static %}
+{% block styles %}
+  <link rel="stylesheet" href="{% static 'tweet/entry.css' %}">
+  <script defer src="{% static 'tweet/entry.js' %}"></script>
+{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block container %}entry{% endblock %}
+{% block content %}
+  <aside class="postcard" aria-label="Tweet">
+    {% include "brand.html" %}
+    <p>Small posts.<br>Big <em>conversations.</em></p>
+    {% include "account/postcard.html" %}
+  </aside>
+  <section class="access">
+    <div class="entry-top">
+      {% include "brand.html" %}
+      {% include "theme_switch.html" %}
+    </div>
+    <div class="entry-form">
+      {% block heading %}{% endblock %}
+      {% block provider %}{% include "account/google.html" %}{% endblock %}
+      {% block credentials %}{% endblock %}
+      <p class="switch-entry">{% block switch %}{% endblock %}</p>
+    </div>
+  </section>
+{% endblock %}

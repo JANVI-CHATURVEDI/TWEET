@@ -1,0 +1,72 @@
+<span class="step-number">
+  {{ number }}
+  <svg viewBox="0 0 52 48" aria-hidden="true"><path pathLength="1" d="M40 5C22 -3 1 10 3 28S30 51 44 35 41 0 21 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+</span>
+<svg class="step-doodle" viewBox="0 0 330 198" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {% if scene == "find" %}
+    <g class="sparkles">
+      <path d="M263 31q0 20 -18 23q16 1 18 20q2 -19 17 -20q-16 -2 -17 -23Z" fill="#fff"/>
+      <path d="M67 152v17m-9 -8h18" stroke-width="3"/>
+    </g>
+    <path d="M47 108l12 -5m-6 -23 14 7m0 -24 10 12"/>
+    <g class="actor binoculars">
+      <g transform="rotate(-9 169 100)">
+        <path d="M118 78 125 38Q147 9 176 36L173 78M185 79 191 42Q218 15 243 48L237 99" fill="#345eed"/>
+        <path d="M78 99 115 57Q138 24 172 48L185 61Q213 19 248 62L257 119 212 149 134 147Z" fill="#72caff"/>
+        <path d="M135 44Q159 35 174 60M207 45Q229 40 239 62" stroke="#fff" stroke-width="5"/>
+        <path d="M132 113Q163 63 206 111L199 139Q172 114 142 144Z" fill="#386cff"/>
+        <circle cx="165" cy="110" r="11" fill="#5daaff"/>
+        <ellipse cx="117" cy="117" rx="48" ry="54" fill="#3e78fb"/>
+        <ellipse cx="212" cy="117" rx="48" ry="54" fill="#3e78fb"/>
+        <ellipse cx="111" cy="119" rx="37" ry="43" fill="white"/>
+        <ellipse cx="206" cy="119" rx="37" ry="43" fill="white"/>
+        <g class="look-around" fill="currentColor" stroke="none">
+          <ellipse cx="120" cy="120" rx="18" ry="28"/><ellipse cx="215" cy="120" rx="18" ry="28"/>
+          <circle cx="124" cy="109" r="6" fill="white"/><circle cx="219" cy="109" r="6" fill="white"/>
+        </g>
+      </g>
+    </g>
+  {% elif scene == "write" %}
+    <path class="pencil-line" d="M120 154C91 136 53 158 74 166S172 147 156 170S230 146 259 167" stroke-width="4" pathLength="1"/>
+    <path d="M100 45v18m-9 -9h18M257 118v22m-11 -11h22" stroke-width="3.5"/>
+    <path d="M126 65q0 17 -16 19q15 0 16 17q2 -17 16 -17q-15 -1 -16 -19Z" fill="#ffe550" stroke-width="3"/>
+    <g class="actor pencil">
+      <g transform="rotate(41 179 95)">
+        <path d="M149 34V16Q149 0 166 0H192Q210 0 210 16V34Z" fill="#ff82a6"/>
+        <path d="M150 30H209V141L179 184 150 141Z" fill="#ffe16a"/>
+        <path d="M193 48H209V141L193 148Z" fill="#ffad2c" stroke="none"/>
+        <path d="M209 47V141" />
+        <path d="M150 141Q161 131 170 141Q180 131 190 141Q200 131 209 141L179 184Z" fill="#ffdcbb"/>
+        <path d="M169 170Q180 165 189 170L179 184Z" fill="currentColor"/>
+        <rect x="146" y="27" width="67" height="20" rx="5" fill="#a4ecff"/>
+        <path d="M156 36H193" stroke="white"/>
+        <g transform="rotate(-12 169 91)" stroke-width="3.3">
+          <ellipse cx="157" cy="85" rx="14" ry="21" fill="white"/>
+          <ellipse cx="183" cy="83" rx="14" ry="21" fill="white"/>
+          <g fill="currentColor"><ellipse cx="154" cy="90" rx="5" ry="10"/><ellipse cx="180" cy="88" rx="5" ry="10"/></g>
+          <path d="M162 114Q174 130 185 109Q172 114 162 114Z" fill="currentColor"/>
+          <path d="M193 103l5 -4" stroke="#ff726d" stroke-width="6"/>
+        </g>
+      </g>
+    </g>
+    <path d="M260 69l15 -7m-22 22 18 4m-30 9 9 12"/>
+  {% else %}
+    <path d="M55 90l-15 -6m26 -10 -9 -16m-8 50 -16 3"/>
+    <g class="actor talk">
+      <g transform="rotate(-8 142 111)">
+        <path d="M99 146C22 86 114 23 190 59C253 88 216 164 130 154L81 179Z" fill="#69e2ba"/>
+        <path d="M89 142C19 83 112 14 188 51C259 87 207 160 124 147L77 174Z" fill="#fffef8"/>
+        <ellipse cx="125" cy="89" rx="8" ry="17" fill="currentColor"/>
+        <ellipse cx="159" cy="89" rx="8" ry="17" fill="currentColor"/>
+        <path d="M116 115Q139 144 169 111m-57 7 8-7m45 -3 8 6"/>
+        <path d="M99 107l6 -4m73 -2 6 4" stroke="#ff94ad" stroke-width="7"/>
+      </g>
+    </g>
+    <g class="actor floating-heart">
+      <path d="M209 102C193 72 170 32 201 20Q228 11 233 44C268 5 303 67 209 102Z" fill="#ff75a3"/>
+      <path d="M199 43q-1 -11 8 -12" stroke="white" stroke-width="6"/>
+    </g>
+    <path d="M249 108q-1 21 -19 22q17 1 19 21q1 -19 18 -21q-17 -1 -18 -22Z" fill="#ffe14d"/>
+    <path d="M281 99v16m-8 -8h16" stroke-width="3"/>
+  {% endif %}
+</svg>

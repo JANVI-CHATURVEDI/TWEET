@@ -1,0 +1,22 @@
+{% extends "account/base_entrance.html" %}
+{% block head_title %}Verify your email{% endblock %}
+{% block content %}
+  {% if auth_preview and not smtp_delivery %}
+    <h1>Verify your local account</h1>
+    <p>This preview prints the verification link in the terminal running Tweet. No message will arrive in your inbox.</p>
+    <p>Open the link from the terminal and select <strong>Confirm</strong>. If you need another link, log in again.</p>
+  {% else %}
+    <h1>Check your email</h1>
+    <p>Open the verification link in the email from Tweet to finish creating your account.</p>
+    {% if request.session.account_login and not user.is_authenticated %}
+      <p>If it hasn't arrived, check your spam folder or request a new link.</p>
+      <form method="post" action="{% url 'resend_verification' %}">
+        {% csrf_token %}
+        <button class="btn primary" type="submit">Resend verification email</button>
+      </form>
+    {% else %}
+      <p>Need a new link? Log in with your existing account to request one.</p>
+    {% endif %}
+  {% endif %}
+  <a class="link" href="{% url 'account_login' %}">Back to login</a>
+{% endblock %}

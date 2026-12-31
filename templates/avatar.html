@@ -1,0 +1,7 @@
+{% load tweet_tags %}{% with photo_url=person.profile.avatar|profile_url tone=person.pk|avatar_tone %}
+{% if photo_url %}
+  <img class="avatar {{ tone }}" data-initial="{{ person.username|first|upper }}" src="{{ photo_url }}" alt="">
+{% else %}
+  <span class="avatar initials {{ tone }}" aria-hidden="true">{{ person.username|first|upper }}</span>
+{% endif %}
+{% endwith %}

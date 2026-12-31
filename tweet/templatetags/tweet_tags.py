@@ -1,51 +1,54 @@
-import re  # re = Regular Expressions module (used to find patterns in text)
+import re
 
-from django import template  # Used to create custom template filters in Django
-from django.urls import reverse  # Used to generate URL from a URL name
+from django import template
+from django.urls import reverse
+from django.utils.html import format_html, format_html_join
 
-# Create a template library object
-# This is required to register custom filters
+from tweet.context import verifying_account_deletion
+from tweet.images import profile_url
+
 register = template.Library()
+register.filter("profile_url", profile_url)
+register.simple_tag(verifying_account_deletion)
 
 
-# Register this function as a custom template filter
+@register.filter
+def avatar_tone(user_id):
+    """Keep the existing account palette, including when a photo fails to load."""
+    if user_id % 4 == 0:
+        return "mint"
+    if user_id % 3 == 0:
+        return "rose"
+    if user_id % 2 == 0:
+        return "gold"
+    return "sky"
+
+
+@register.simple_tag(takes_context=True)
+def moderation_stats(context):
+    request = context["request"]
+    if request.user.is_staff and request.user.has_perm("tweet.view_report"):
+        from tweet.admin import community_metrics
+        return community_metrics(request)
+    return {}
+
+
 @register.filter
 def render_hashtags(value):
-    """
-    This function finds all #hashtags in the text
-    and converts them into clickable links.
-    """
+    """Render escaped plain text, hashtags, mentions, and web links."""
+    def parts():
+        previous = 0
+        for match in re.finditer(r"https?://[^\s<>]+|#\w+|(?<!\w)@[\w+-]+(?:\.[\w+-]+)*", value):
+            yield (value[previous:match.start()],)
+            token = match.group()
+            if token.startswith("#"):
+                url = reverse("tagged_tweets", args=[token[1:].lower()])
+            elif token.startswith("@"):
+                url = reverse("profile", args=[token[1:]])
+            else:
+                url = token
+            yield (format_html('<a class="link" rel="nofollow noreferrer" href="{}">{}</a>', url, token),)
+            previous = match.end()
+        yield (value[previous:],)
 
-    # This function will be called every time
-    # a hashtag match is found in the text
-    def replace_tag(match):
-
-        # match.group(1) gives the word after '#'
-        # Example: If text is "#Python"
-        # group(1) will give "Python"
-        tag_name = match.group(1).lower()  # convert tag to lowercase for consistency
-
-        # reverse() generates URL using the URL name
-        # 'tagged_tweets' must match the name in your urls.py
-        # args=[tag_name] passes the tag name as parameter
-        # tag/python/
-
-        url = reverse('tagged_tweets', args=[tag_name])
-
-
-        # Return HTML anchor tag
-        # This replaces the plain hashtag with a clickable link
-        # Example output:
-        # <a href="/tags/python/" class="text-blue-400 hover:underline">#python</a>
-        return f'<a href="{url}" class="text-blue-400 hover:underline">#{tag_name}</a>'
-
-    # Regex pattern:
-    # '#'  → match the hashtag symbol
-    # (\w+) → match one or more word characters (letters, numbers, underscore)
-    # The word inside brackets () is captured as group(1)
-    pattern = r'#(\w+)'
-
-    # re.sub() searches the text (value)
-    # For every hashtag found, it calls replace_tag()
-    # and replaces the hashtag with clickable HTML
-    return re.sub(pattern, replace_tag, value)
+    return format_html_join("", "{}", parts())

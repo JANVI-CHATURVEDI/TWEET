@@ -1,0 +1,4 @@
+<div class="row">
+  {% if pages.has_previous %}<a class="pill" href="{% querystring page=pages.previous_page_number %}">Previous</a>{% endif %}
+  {% if pages.has_next %}<a class="pill" href="{% querystring page=pages.next_page_number %}">Next</a>{% endif %}
+</div>

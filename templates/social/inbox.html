@@ -1,0 +1,11 @@
+{% extends "layout.html" %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<h1>Messages</h1>
+<form class="search"><input name="q" type="search" placeholder="Find a conversation" value="{{ query }}" aria-label="Find a conversation"><button aria-label="Search messages">{% include "icon.html" with icon="search" %}</button></form>
+<h2>Inbox</h2>
+{% for room in rooms %}
+<a class="row box" href="{% url 'chat' room.peer.pk %}">{% include "avatar.html" with person=room.peer %}<span>@{{ room.peer.username }} <small>{{ room.updated_at|timesince }} ago{% if not room.accepted %} · Request{% endif %}</small></span>{% if room.unread %}<b class="link">Unread</b>{% endif %}</a>
+{% empty %}<div class="empty">{% include "icon.html" with icon="mail" %}<h2>{% if query %}No conversations found{% else %}Your inbox is empty{% endif %}</h2><p>Open a profile to send a message.</p><a class="btn small secondary" href="{% url 'explore' %}">Find people</a></div>{% endfor %}
+{% include "social/pages.html" with pages=rooms %}
+{% endblock %}

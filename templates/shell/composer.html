@@ -1,0 +1,36 @@
+<form method="post" enctype="multipart/form-data" action="{% url 'tweet_create' %}" class="composer" id="quick-post">
+  {% csrf_token %}
+  <div class="write-line">
+    {% include "avatar.html" with person=user %}
+    <textarea rows="1" name="text" aria-label="Write a post" placeholder="What’s on your mind?" maxlength="280" required></textarea>
+  </div>
+  <div class="quick-details">
+    <div id="quick-emoji" class="emoji-list" hidden>
+      {% for emoji in "😀😂🥹😍🥳😎🤔😭🙌👏💕🔥✨🌿📸💡" %}<button type="button">{{ emoji }}</button>{% endfor %}
+    </div>
+    <div id="quick-poll" hidden>
+      <input name="choice" aria-label="First choice" placeholder="First choice" maxlength="80" disabled>
+      <input name="choice" aria-label="Second choice" placeholder="Second choice" maxlength="80" disabled>
+    </div>
+    <label id="quick-schedule" hidden>Publish time (UTC)<input name="publish_at" type="datetime-local" disabled></label>
+    <div id="quick-photos" hidden>
+      <div class="tools"></div>
+      <input name="alt" aria-label="Image description" placeholder="Describe your photos" maxlength="240">
+    </div>
+    <div class="quick-error" role="alert"></div>
+  </div>
+  <div class="quick-actions">
+    <input hidden id="quick-file" name="photo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
+    <button type="button" title="Add photos" aria-label="Add photos" data-photo>{% include "icon.html" with icon="photo" %}</button>
+    <button type="button" title="Add a poll" aria-label="Add a poll" aria-controls="quick-poll" aria-expanded="false">{% include "icon.html" with icon="poll" %}</button>
+    <button type="button" title="Add emoji" aria-label="Add emoji" aria-controls="quick-emoji" aria-expanded="false">{% include "icon.html" with icon="smile" %}</button>
+    <button type="button" title="Schedule post" aria-label="Schedule post" aria-controls="quick-schedule" aria-expanded="false">{% include "icon.html" with icon="calendar" %}</button>
+    <label class="audience">
+      <select name="audience" aria-label="Post audience"><option value="public">Everyone</option><option value="followers">Followers</option><option value="circle">Circle</option></select>
+      {% include "icon.html" with icon="down" %}
+    </label>
+    <output hidden aria-label="Characters left"></output>
+    <button type="submit" class="btn small">Post</button>
+  </div>
+  <noscript><a class="link" href="{% url 'tweet_create' %}">Add photos, polls or a schedule</a></noscript>
+</form>

@@ -1,0 +1,13 @@
+{% extends "account/email/base_message.txt" %}
+{% load i18n %}
+{% block content %}
+{% translate "There was a change to your Tweet account." %}
+
+{% block notification_message %}{% endblock %}
+
+{% translate "If you didn’t make this change, review your account security right away." %}
+
+{% blocktranslate %}Date and time: {{ timestamp }}
+IP address: {{ ip }}
+Browser: {{ user_agent }}{% endblocktranslate %}
+{% endblock %}

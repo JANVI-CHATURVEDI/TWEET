@@ -1,0 +1,21 @@
+<aside class="sidebar">
+  <nav id="navigation" aria-label="Main">
+    {% for key,label,icon,path in app_navigation %}
+      {% if key == 'drafts' %}<hr>{% endif %}
+      <a href="{{ path }}" {% if page == key %}aria-current="page"{% endif %} aria-label="{{ label }}" title="{{ label }}">
+        {% include "icon.html" %}<span>{{ label }}</span>
+      </a>
+    {% endfor %}
+    <a href="{% url 'profile' user.username %}" aria-label="My profile" title="My profile" {% if page == "profile" and profile_user == user %}aria-current="page"{% endif %}>
+      {% include "icon.html" with icon="profile" %}<span>My profile</span>
+    </a>
+    {% if user.is_staff %}<a href="/admin/" aria-label="Administration" title="Administration">{% include "icon.html" with icon="shield" %}<span>Administration</span></a>{% endif %}
+    <a class="btn" href="{% url 'tweet_create' %}" aria-label="New post" title="New post">{% include "icon.html" with icon="feather" %}<span>New post</span></a>
+  </nav>
+  <div class="dock">
+    {% for key,label,icon,path in app_navigation|slice:":4" %}
+      {% if forloop.counter == 3 %}<a class="write" href="{% url 'tweet_create' %}" aria-label="New post">{% include "icon.html" with icon="plus" %}</a>{% endif %}
+      <a href="{{ path }}" aria-label="{{ label }}" {% if page == key %}aria-current="page"{% endif %}>{% include "icon.html" %}</a>
+    {% endfor %}
+  </div>
+</aside>

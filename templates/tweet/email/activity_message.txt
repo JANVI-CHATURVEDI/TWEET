@@ -1,0 +1,5 @@
+{% extends "account/email/base_message.txt" %}
+{% load i18n %}
+{% block content %}{% translate "You have a new notification. Open Tweet and go to Notifications to see what’s new." %}
+
+{% translate "You can change your email notification preferences in Settings." %}{% endblock %}

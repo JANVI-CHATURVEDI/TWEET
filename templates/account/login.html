@@ -1,0 +1,13 @@
+{% extends "account/entry.html" %}
+{% block title %}Log in{% endblock %}
+{% block heading %}<h1>Welcome <em>back</em></h1>{% endblock %}
+{% block credentials %}
+  <form method="post" class="fields">
+    {% csrf_token %}{{ redirect_field }}{{ form.non_field_errors }}
+    {% include "account/input.html" with field=form.login label="Email or handle" %}
+    {% include "account/input.html" with field=form.password label="Password" %}
+    <div class="row between remember"><label>{{ form.remember }} Remember me</label><a class="link" href="{% url 'account_reset_password' %}">Forgot password?</a></div>
+    <button class="btn primary" type="submit">Log in {% include "icon.html" with icon="arrow" %}</button>
+  </form>
+{% endblock %}
+{% block switch %}New to Tweet? <a href="{% url 'register' %}{% if redirect_field_value %}?next={{ redirect_field_value|urlencode }}{% endif %}">Create an account</a>{% endblock %}

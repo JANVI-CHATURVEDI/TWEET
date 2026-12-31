@@ -1,0 +1,10 @@
+{% extends "account/confirm_reauthentication_code.html" %}
+{% load i18n tweet_tags %}
+{% block head_title %}
+  {% verifying_account_deletion request as deleting %}
+  {% if deleting %}{% translate "Verify to delete your account" %}{% else %}{{ block.super }}{% endif %}
+{% endblock %}
+{% block title %}
+  {% verifying_account_deletion request as deleting %}
+  {% if deleting %}{% translate "Verify to delete your account" %}{% else %}{{ block.super }}{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "email/base.html" %}
+{% load i18n %}
+{% block content %}
+  <p style="margin:0 0 20px;">{% block instructions %}{% endblock %}</p>
+  {% include "email/code_box.html" %}
+  <p style="margin:20px 0;color:#53565e;">{% translate "This code expires shortly. Keep it private." %}</p>
+  <p style="margin:0;border-top:1px solid #e4e5e8;padding-top:16px;color:#53565e;">{% translate "If you didn’t request this code, you can ignore this email." %}</p>
+{% endblock %}

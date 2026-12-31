@@ -1,0 +1,5 @@
+<form class="search" action="{% url 'explore' %}" role="search">
+  <input name="q" type="search" aria-label="Search" value="{{ search_query }}" placeholder="Search people, posts, or tags" maxlength="120">
+  <button aria-label="Search">{% include "icon.html" with icon="search" %}</button>
+  <kbd aria-hidden="true">/</kbd>
+</form>

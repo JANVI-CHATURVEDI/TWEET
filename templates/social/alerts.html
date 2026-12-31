@@ -1,0 +1,26 @@
+{% extends "layout.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<h1>Notifications</h1>
+{% for link in pending %}
+<div class="box">{% include "shell/person.html" with person=link.user %}
+  <div class="tools">{% include "social/relation.html" with person=link.user action="accept" label="Accept" %}
+  {% include "social/relation.html" with person=link.user action="decline" label="Decline" %}</div>
+</div>
+{% endfor %}
+<div class="tabs">
+  <a href="?" {% if not request.GET.type %}aria-current="page"{% endif %}>All</a>
+  <a href="?type=unread" {% if request.GET.type == "unread" %}aria-current="page"{% endif %}>Unread</a>
+  <a href="?type=mentions" {% if request.GET.type == "mentions" %}aria-current="page"{% endif %}>Mentions</a>
+</div>
+{% if alerts %}<form method="post" action="{% url 'alerts' %}">{% csrf_token %}<button class="pill">Mark all read</button></form>{% endif %}
+{% for alert in alerts %}
+  {% ifchanged alert.created_at.date %}<h2>{{ alert.created_at|date:"M j" }}</h2>{% endifchanged %}
+  <article class="box">
+    {% include "shell/person.html" with person=alert.actor %}
+    <a href="{% if alert.tweet_id %}{% url 'tweet_detail' alert.tweet_id %}{% elif alert.action == 'sent you a message' %}{% url 'chat' alert.actor_id %}{% else %}{% url 'profile' alert.actor.username %}{% endif %}" class="link">{{ alert.action|capfirst }} · {{ alert.created_at|timesince }} ago</a>
+    {% if not alert.read %}<form method="post">{% csrf_token %}<button class="pill" name="alert" value="{{ alert.pk }}">Mark read</button></form>{% endif %}
+  </article>
+{% empty %}<section class="empty">{% include "icon.html" with icon="bell" %}<h2>You're all caught up.</h2><a class="btn small secondary" href="{% url 'tweet_list' %}">Back to feed</a></section>{% endfor %}
+{% include "social/pages.html" with pages=alerts %}
+{% endblock %}

@@ -1,0 +1,1 @@
+{% if auth_preview and not smtp_delivery %}Local preview · No email was sent.{% else %}Confirmation email sent to {{ email }}.{% endif %}

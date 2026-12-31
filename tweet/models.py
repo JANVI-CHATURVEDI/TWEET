@@ -1,74 +1,205 @@
-from django.db import models
-from django.contrib.auth.models import User
-from cloudinary.models import CloudinaryField
-from django.db.models.signals import post_save
-from django.dispatch import receiver
 import re
+from cloudinary.models import CloudinaryField
+from django.contrib.auth.models import User
+from django.db import models, transaction
+from django.db.models import Q
+from django.utils import timezone
 
 
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
-    avatar = CloudinaryField('avatar', blank=True, null=True)
+    avatar = CloudinaryField("avatar", blank=True, null=True)
+    cover = CloudinaryField("cover", blank=True, null=True)
+    display_name = models.CharField(max_length=60, blank=True)
     bio = models.TextField(blank=True)
     location = models.CharField(max_length=100, blank=True)
     website = models.URLField(blank=True)
+    verified = models.BooleanField(default=False)
+    private = models.BooleanField(default=False)
+    quiet = models.BooleanField(default=False)
+    email_alerts = models.BooleanField(default=False)
+    show_presence = models.BooleanField(default=False)
+    receipts = models.BooleanField(default=True)
+    allow_requests = models.BooleanField(default=True)
+    muted_words = models.CharField(max_length=300, blank=True)
+    pinned = models.ForeignKey("Tweet", null=True, blank=True, on_delete=models.SET_NULL)
+    blocked = models.ManyToManyField(User, related_name="blocked_by", blank=True)
+    muted = models.ManyToManyField(User, related_name="muted_by", blank=True)
+    topics = models.ManyToManyField("Tag", related_name="subscribers", blank=True)
+    circle = models.ManyToManyField(User, related_name="circles", blank=True)
 
     def __str__(self):
         return self.user.username
+
+
+class Follow(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="following")
+    target = models.ForeignKey(User, on_delete=models.CASCADE, related_name="followers")
+    accepted = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("user", "target")
+        constraints = [models.CheckConstraint(condition=~Q(user=models.F("target")), name="no_self_follow")]
+
 
 class Tag(models.Model):
     name = models.CharField(max_length=50, unique=True)
 
     def __str__(self):
-        return f"#{self.name}"        
+        return f"#{self.name}"
+
 
 class Tweet(models.Model):
+    AUDIENCES = [("public", "Everyone"), ("followers", "Followers"), ("circle", "Circle")]
+    MOODS = [("joy", "Happy"), ("calm", "Calm"), ("idea", "Inspired"), ("curious", "Curious")]
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     text = models.TextField(max_length=280)
-    photo = CloudinaryField('photo', blank=True, null=True)
+    photo = CloudinaryField("photo", type="authenticated", blank=True, null=True)
+    alt = models.CharField(blank=True, max_length=240)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    publish_at = models.DateTimeField(default=timezone.now, db_index=True)
+    alerts_pending = models.BooleanField(default=False, db_index=True)
+    audience = models.CharField(max_length=12, choices=AUDIENCES, default="public")
+    mood = models.CharField(max_length=10, choices=MOODS, blank=True)
+    hidden = models.BooleanField(default=False)
+    removed = models.BooleanField(default=False)
     tags = models.ManyToManyField(Tag, blank=True, related_name="tweets_tag_set")
-    reposted_from = models.ForeignKey(
-        'self',
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name='reposts'
-    )
+    reposted_from = models.ForeignKey("self", on_delete=models.SET_NULL, null=True, blank=True, related_name="reposts")
+    kind = models.CharField(max_length=8, default="post", choices=[
+        ("post", "Post"), ("repost", "Repost"), ("quote", "Quote"), ("thread", "Thread")
+    ])
 
-    @property
-    def photo_url(self):
-        if self.photo and hasattr(self.photo, 'url'):
-            return self.photo.url
-        return None
-    
-    # Override the save method to extract hashtags and associate them with the tweet
+    class Meta:
+        indexes = [models.Index(fields=["user", "-publish_at", "-id"])]
+        constraints = [models.UniqueConstraint(fields=["user", "reposted_from"],
+                       condition=Q(kind="repost"), name="unique_repost")]
+
+    @transaction.atomic
     def save(self, *args, **kwargs):
-        super().save(*args, **kwargs)  # Saves the Tweet in database ,Assigns it an ID 
-        
-        # save method keeps adding tags every time the tweet is saved 
-        # If someone edits tweet text, old tags will still remain.
-        # Clear old tags first
-        self.tags.clear()
-        
-        # Find all hashtags
-        hashtags = re.findall(r"#(\w+)", self.text) # have list of all hashtags in the text
-        for tag_name in hashtags:
-            tag, created = Tag.objects.get_or_create(name=tag_name.lower())
-            self.tags.add(tag)    # Associate the tag with the tweet (ManyToMany relationship)
+        super().save(*args, **kwargs)
+        if kwargs.get("update_fields") and "text" not in kwargs["update_fields"]:
+            return
+        names = {s.lower() for s in re.findall(r"#(\w+)", self.text) if len(s.lower()) <= 50}
+        Tag.objects.bulk_create([Tag(name=n) for n in sorted(names)], ignore_conflicts=True)
+        self.tags.set(Tag.objects.filter(name__in=names))
 
     def __str__(self):
         return f"{self.user.username}: {self.text[:20]}"
-    
+
 
 class Comment(models.Model):
-    tweet = models.ForeignKey(Tweet, on_delete=models.CASCADE, related_name='comments')
+    tweet = models.ForeignKey(Tweet, on_delete=models.CASCADE, related_name="comments")
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     text = models.CharField(max_length=200)
     created_at = models.DateTimeField(auto_now_add=True)
+    parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.SET_NULL, related_name="replies")
+    likes = models.ManyToManyField(User, related_name="liked_comments", blank=True)
+    hidden = models.BooleanField(default=False)
+
 
 class Like(models.Model):
-    tweet = models.ForeignKey(Tweet, on_delete=models.CASCADE, related_name='likes')
+    tweet = models.ForeignKey(Tweet, on_delete=models.CASCADE, related_name="likes")
     user = models.ForeignKey(User, on_delete=models.CASCADE)
-    created_at = models.DateTimeField(auto_now_add=True)    
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("user", "tweet")
+
+
+class Bookmark(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    tweet = models.ForeignKey(Tweet, on_delete=models.CASCADE, related_name="saves")
+    collection = models.CharField(max_length=50, default="Saved")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("user", "tweet")
+
+
+class Revision(models.Model):
+    tweet = models.ForeignKey(Tweet, on_delete=models.CASCADE, related_name="revisions")
+    text = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class Attachment(models.Model):
+    tweet = models.ForeignKey(Tweet, on_delete=models.CASCADE, related_name="attachments")
+    photo = CloudinaryField("photo", type="authenticated")
+    alt = models.CharField(max_length=240, blank=True)
+
+
+class Draft(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    text = models.TextField(max_length=280)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class Choice(models.Model):
+    tweet = models.ForeignKey(Tweet, on_delete=models.CASCADE, related_name="choices")
+    label = models.CharField(max_length=80)
+
+
+class Vote(models.Model):
+    tweet = models.ForeignKey(Tweet, on_delete=models.CASCADE)
+    choice = models.ForeignKey(Choice, on_delete=models.CASCADE, related_name="votes")
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+
+    class Meta:
+        unique_together = ("user", "tweet")
+
+
+class Impression(models.Model):
+    tweet = models.ForeignKey(Tweet, on_delete=models.CASCADE, related_name="views")
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    day = models.DateField(default=timezone.localdate)
+
+    class Meta:
+        unique_together = ("user", "tweet", "day")
+
+
+class Alert(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="alerts")
+    actor = models.ForeignKey(User, on_delete=models.CASCADE)
+    tweet = models.ForeignKey(Tweet, null=True, on_delete=models.CASCADE)
+    action = models.CharField(max_length=60)
+    read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["user", "read", "-id"])]
+
+
+class Conversation(models.Model):
+    first = models.ForeignKey(User, on_delete=models.CASCADE, related_name="+")
+    second = models.ForeignKey(User, on_delete=models.CASCADE, related_name="+")
+    initiator = models.ForeignKey(User, on_delete=models.CASCADE)
+    accepted = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("first", "second")
+        constraints = [models.CheckConstraint(condition=Q(first__lt=models.F("second")), name="ordered_pair")]
+
+
+class Message(models.Model):
+    room = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name="messages")
+    sender = models.ForeignKey(User, on_delete=models.CASCADE)
+    text = models.CharField(max_length=2000, blank=True)
+    image = models.BinaryField(null=True, blank=True)
+    image_type = models.CharField(max_length=40, blank=True)
+    read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class Report(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="reports")
+    target = models.ForeignKey(User, on_delete=models.CASCADE)
+    tweet = models.ForeignKey(Tweet, null=True, blank=True, on_delete=models.SET_NULL)
+    comment = models.ForeignKey(Comment, null=True, blank=True, on_delete=models.SET_NULL)
+    reason = models.CharField(max_length=500)
+    status = models.CharField(max_length=16, default="open", choices=[
+        ("open", "Open"), ("resolved", "Resolved"), ("dismissed", "Dismissed"), ("appeal", "Appeal")
+    ])
+    created_at = models.DateTimeField(auto_now_add=True)

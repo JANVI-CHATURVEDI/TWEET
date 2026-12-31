@@ -1,0 +1,19 @@
+{% extends "email/base.html" %}
+{% load i18n %}
+{% block title %}{% include "account/email/email_confirmation_subject.txt" %}{% endblock %}
+{% block heading %}{% include "account/email/email_confirmation_subject.txt" %}{% endblock %}
+{% block content %}
+  {% if code %}
+    <p style="margin:0 0 20px;">{% translate "Enter this code in Tweet to verify your email address." %}</p>
+    {% include "email/code_box.html" %}
+    <p style="margin:20px 0;color:#53565e;">{% translate "This code expires shortly. Keep it private." %}</p>
+  {% else %}
+    <p style="margin:0 0 20px;">{% translate "Open the link below and select Confirm in Tweet to verify your email address." %}</p>
+    {% translate "Verify email address" as label %}
+    {% include "email/action.html" with action_url=activate_url action_label=label %}
+    {% if "://127.0.0.1:" in activate_url or "://localhost:" in activate_url %}
+      <p style="color:#53565e;">{% translate "Open this link on the computer running Tweet." %}</p>
+    {% endif %}
+  {% endif %}
+  <p style="margin:20px 0 0;border-top:1px solid #e4e5e8;padding-top:16px;color:#53565e;">{% translate "If you didn’t request this email, you can ignore it." %}</p>
+{% endblock %}

@@ -1,0 +1,146 @@
+/* The landing page closes with a little playground. Coordinates follow the 1240-unit wordmark. */
+.play-footer {
+  --blue: #335cf3;
+  --paper: #fffdf4;
+  --yellow: #ffe45d;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: clamp(24px, 3.6vw, 64px) clamp(24px, 3.6vw, 64px) 0 0;
+  background: var(--blue);
+  color: var(--paper);
+  overflow: clip;
+  isolation: isolate;
+}
+[data-theme=dark] .play-footer { --blue: #1b2e88; --paper: #e1ebff; }
+.play-inner {
+  max-width: 1460px;
+  margin: auto;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: 45% 55%;
+  align-items: center;
+  padding-inline: 5.5%;
+}
+.play-top { padding-block: clamp(32px, 3.4cqw, 52px) 2cqw; }
+.play-top,.play-links { position: relative; z-index: 2; }
+.play-invite h2 { font-size: clamp(48px, 6cqw, 84px); letter-spacing: -.075em; line-height: .95; }
+.play-invite em { display: inline-block; position: relative; }
+.play-invite em svg { position: absolute; width: 106%; left: -2%; top: 100%; color: var(--yellow); }
+.play-invite .btn {
+  margin-top: clamp(24px, 2.1cqw, 32px);
+  background: var(--paper);
+  color: #111320;
+  height: clamp(46px, 3.7cqw, 54px);
+  font-size: clamp(16px, 1.25cqw, 18px);
+  gap: 1.2em;
+}
+.play-invite .btn .icon { transform: rotate(-40deg); width: 1.25em; height: 1.25em; transition: transform .22s; }
+.play-invite .btn:hover .icon { transform: translate(3px,-3px) rotate(-40deg); }
+.play-footer a:not(.brand):hover { color: var(--yellow); }
+.play-footer .btn:not(.brand):hover,.play-footer .play-up:hover { background: var(--yellow); color: #111320; }
+.play-footer :focus-visible { outline-color: var(--yellow); }
+.play-links { display: flex; flex-wrap: wrap; gap: 0 clamp(14px,2.1cqw,32px); font-weight: 550; font-size: clamp(15px,1.22cqw,18px); letter-spacing: -.02em; margin-top: 2cqw; }
+.play-links a { padding: 9px 0; transition: color .2s, transform .2s; }
+.play-links a:hover { transform: translateX(4px); }
+.play-up {
+  display: grid;
+  place-items: center;
+  border: 1.7px solid currentColor;
+  width: 42px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transition: transform .2s,background-color .2s;
+}
+.play-up .icon { transform: rotate(-90deg); width: 51%; height: 51%; }
+.play-up:hover { transform: translateY(-5px); border-color: var(--yellow); }
+.play-stage {
+  position: relative;
+  margin: 9cqw 0 2cqw;
+  aspect-ratio: 1240 / 350;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.play-word,.play-stars { position: absolute; inset: 0; width: 100%; overflow: visible; }
+.play-word { fill: var(--paper); }
+.play-trail { position: absolute; width: 31%; left: 19%; top: -29%; opacity: .85; pointer-events: none; }
+.play-stars { pointer-events: none; }
+.play-bird,.decal { position: absolute; z-index: 1; line-height: 0; border-radius: 45%; }
+.play-stage .play-bird { width: 19.5%; left: 42.7%; bottom: 73.5%; transform-origin: 50% 96%; }
+.play-bird svg,.decal svg { display: block; width: 100%; overflow: visible; }
+.bird-eyes,.bird-wing { transform-box: fill-box; transform-origin: center; }
+.bird-wing { transform-origin: 92% 91%; }
+.decal {
+  translate: -50% -50%;
+  width: 10%;
+  touch-action: none;
+  cursor: grab;
+  filter: drop-shadow(0 4px 1px #12205245);
+}
+.decal:active { cursor: grabbing; }
+.decal svg {
+  stroke: #15141a;
+  stroke-width: 3.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: rotate(var(--angle));
+  transition: scale .22s cubic-bezier(.2,1.8,.45,1);
+}
+.decal:hover svg,.decal:focus-visible svg { scale: 1.12; }
+.cut-line { stroke: #fff; stroke-width: 15; fill: #fff; }
+.bloom { left: 16%; top: 30%; --angle: -19deg; width: 11%; }
+.plane { left: 34%; top: 78%; --angle: -14deg; width: 11.8%; }
+.love { left: 67%; top: 35%; --angle: 14deg; width: 10.5%; }
+.hash { left: 87%; top: 74%; --angle: 24deg; width: 9.7%; }
+.play-base {
+  grid-column: 1/-1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(18px,3cqw,46px);
+  padding-block: clamp(12px,1.1cqw,18px);
+  border-top: 1px solid #ffffff55;
+}
+.play-base small { margin-right: auto; }
+.play-hint { display: flex; align-items: center; gap: 4px; position: absolute; left: 45%; transform: translateX(-50%); font-size: clamp(14px,1.15cqw,18px); font-weight: 550; }
+.play-hint svg { width: 1.6em; transform: rotate(-12deg); }
+.play-base small,.shuffle { font-size: clamp(14px,1.12cqw,16px); font-weight: 550; }
+.shuffle { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; }
+.shuffle svg { width: 1.28em; transition: transform .3s; }
+.shuffle:hover { color: var(--yellow); }
+.shuffle:hover svg { transform: rotate(180deg); }
+.play-confetti { position: absolute; pointer-events: none; z-index: 5; width: clamp(7px,1.1cqw,18px); aspect-ratio: 1; }
+@media (max-width: 850px) {
+  .play-inner { grid-template-columns: 49% 51%; }
+  .play-links { gap: 0 13px; font-size: 14px; }
+  .decal { min-width: 44px; }
+  .play-stage .play-bird { width: 25%; left: 40%; }
+}
+@media (max-width: 680px) {
+  .play-inner { display: block; max-width: 550px; }
+  .play-invite { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
+  .play-invite h2 { font-size: min(10cqw,48px); white-space: nowrap; }
+  .play-top { padding: 26px 0 0; }
+  .play-invite .btn { height: 42px; padding-inline: 4cqw; margin: 0; gap: 6px; font-size: 14px; }
+  .play-links { justify-content: space-between; margin-top: 12px; font-size: 15px; }
+  .play-stage { margin-top: 18cqw; }
+  .play-stage .play-bird { width: 28%; left: 38%; bottom: 73%; }
+  .decal { width: 14%; }
+  .play-base { margin-top: 16px; padding-block: 11px 15px; gap: 4cqw; }
+  .play-hint { display: none; }
+  .shuffle { gap: 5px; }
+  .play-up { width: 38px; }
+}
+@media (max-width: 365px) {
+  .play-invite .btn { padding-inline: 11px; }
+  .play-invite .btn .icon { display: none; }
+  .play-links,.play-base small,.shuffle { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .play-footer * { transition: none !important; }
+  .play-bird.wink .bird-eyes { scale: 1 .22; }
+  .decal.flipped svg { transform: rotate(calc(-1 * var(--angle))); }
+  .decal:hover svg,.decal:focus-visible svg { scale: 1; }
+}

@@ -1,0 +1,8 @@
+<div class="cta">
+  {% if user.is_authenticated %}
+    <a class="btn" href="{% url 'tweet_create' %}">Write a tweet {% include "icon.html" with icon="arrow" %}</a>
+  {% else %}
+    <a class="btn" href="{% url 'register' %}">Join Tweet {% include "icon.html" with icon="arrow" %}</a>
+  {% endif %}
+  <a class="btn secondary" href="{% url 'tweet_list' %}">{% include "icon.html" with icon="compass" %} Explore feed</a>
+</div>

@@ -1,0 +1,11 @@
+{% extends "layout.html" %}
+{% block title %}Report{% endblock %}
+{% block content %}
+<h1>Report @{{ target.username }}</h1>
+<form method="post" class="box fields">{% csrf_token %}
+  <label for="reason">Tell the moderation team what happened</label>
+  <textarea name="reason" id="reason" required maxlength="500">{{ reason }}</textarea>
+  {% if request.method == "POST" %}<p role="alert" class="danger">Enter a reason between 1 and 500 characters.</p>{% endif %}
+  <button class="btn">Submit report</button>
+</form>
+{% endblock %}

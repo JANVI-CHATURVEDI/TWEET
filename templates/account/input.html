@@ -1,0 +1,18 @@
+<div class="entry-field">
+  <div class="row between">
+    <label for="{{ field.id_for_label }}">{{ label }}</label>
+    {% if field.name == "username" %}<small id="name-feedback" role="status"></small>{% endif %}
+  </div>
+  <div class="entry-input">
+    {% if field.name == "username" %}<span aria-hidden="true">@</span>{% endif %}
+    {{ field }}
+    {% if field.field.widget.input_type == "password" %}
+      <button class="show-secret" type="button" aria-label="Show password" aria-pressed="false" aria-controls="{{ field.id_for_label }}">
+        {% include "icon.html" with icon="eye" %}
+      </button>
+    {% endif %}
+  </div>
+  {% if field.name == "username" %}<small id="{{ field.auto_id }}_helptext">3–30 characters with at least one letter or number. Dots, underscores, + and - are allowed. Saved in lowercase.</small>{% endif %}
+  {% if field.name == "password1" %}<small id="{{ field.auto_id }}_helptext">Use 8 or more characters. Avoid common passwords.</small>{% endif %}
+  {{ field.errors }}
+</div>

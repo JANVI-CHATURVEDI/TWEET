@@ -1,0 +1,11 @@
+{% extends "email/base.html" %}
+{% load i18n %}
+{% block title %}{% include "account/email/delete_account_code_subject.txt" %}{% endblock %}
+{% block heading %}{% include "account/email/delete_account_code_subject.txt" %}{% endblock %}
+{% block content %}
+  <p style="margin:0 0 20px;">{% translate "Enter this code on the account deletion screen in Tweet:" %}</p>
+  {% include "email/code_box.html" %}
+  <p style="margin:20px 0 8px;"><strong>{% translate "Submitting this code will permanently delete your Tweet account." %}</strong></p>
+  <p style="margin:0 0 20px;color:#53565e;">{% translate "This code expires shortly. Keep it private." %}</p>
+  <p style="margin:0;border-top:1px solid #e4e5e8;padding-top:16px;color:#53565e;">{% translate "If you didn't request account deletion, you can ignore this email." %}</p>
+{% endblock %}

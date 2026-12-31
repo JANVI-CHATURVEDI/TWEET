@@ -1,0 +1,66 @@
+<section id="how" class="tour" aria-labelledby="tour-title">
+  <h2 id="tour-title">How it <em>works<svg viewBox="0 0 180 22" aria-hidden="true"><path d="M4 16Q74 -1 176 5Q103 6 25 19" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg></em></h2>
+  <div class="tour-steps">
+    <article class="tour-step find">
+      <div class="step-front">
+        <div class="step-art">
+          {% include "step_doodles.html" with scene="find" number=1 %}
+        </div>
+        <h3>Find your people</h3>
+        <p>Follow a hashtag or find people who share your interests.</p>
+        <a class="flip-step" href="{% url 'explore' %}" aria-label="Explore topics" aria-controls="topic-demo">{% include "icon.html" with icon="arrow" %}</a>
+      </div>
+      <div class="step-back" id="topic-demo" hidden>
+        <h3>Pick a topic</h3>
+        <div class="topic-choices" aria-label="Sample topics" role="group">
+          <button type="button" aria-pressed="true">#travel</button>
+          <button type="button" aria-pressed="false">#pets</button>
+          <button type="button" aria-pressed="false">#art</button>
+        </div>
+        <div class="topic-preview" aria-live="polite">
+          <p><b>@leomiles</b> Just got back from the Amalfi Coast. My camera roll is 90% lemons.</p>
+          <p hidden><b>@heyzoe</b> My dog has learned the sound of the cheese drawer.</p>
+          <p hidden><b>@miamakes</b> Today’s drawing prompt is the view from your kitchen window.</p>
+        </div>
+        <a class="demo-link" href="{% url 'explore' %}?q=%23travel">Explore #travel {% include "icon.html" with icon="arrow" %}</a>
+      </div>
+    </article>
+    <article class="tour-step write">
+      <div class="step-front">
+        <div class="step-art">
+          {% include "step_doodles.html" with scene="write" number=2 %}
+        </div>
+        <h3>Post a thought</h3>
+        <p>Write up to 280 characters, add a photo or start a poll.</p>
+        <a class="flip-step" href="{% url 'tweet_create' %}" aria-label="Try writing a post" aria-controls="writing-demo">{% include "icon.html" with icon="arrow" %}</a>
+      </div>
+      <div class="step-back" id="writing-demo" hidden>
+        <h3>Try a draft</h3>
+        <textarea rows="3" maxlength="280" id="sample-draft" aria-label="Practice writing a tweet" placeholder="What made you smile today?"></textarea>
+        <div class="draft-info"><small>Only visible here</small><output for="sample-draft">0 / 280</output></div>
+        <button type="button" class="demo-link copy-draft" disabled>Copy draft <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="7" width="14" height="14" rx="3"/><path d="M4 16Q2 16 2 14V5Q2 2 5 2H14Q16 2 16 4"/></svg></button>
+        <small class="copy-result" role="status"></small>
+      </div>
+    </article>
+    <article class="tour-step connect">
+      <div class="step-front">
+        <div class="step-art">
+          {% include "step_doodles.html" with scene="connect" number=3 %}
+        </div>
+        <h3>Keep it going</h3>
+        <p>Like a post, join the replies or repost it with your own take.</p>
+        <a class="flip-step" href="{% url 'explore' %}" aria-label="Try liking a post" aria-controls="like-demo">{% include "icon.html" with icon="arrow" %}</a>
+      </div>
+      <div class="step-back" id="like-demo" hidden>
+        <h3>Send some love</h3>
+        <div class="reaction-sample">
+          <strong><span class="portrait blue"></span> Noah <small>@noahj</small></strong>
+          <p>Somebody waved back at me today. It was a baby on the bus.</p>
+          <button type="button" aria-pressed="false" aria-label="Like this sample post">{% include "icon.html" with icon="heart" %}<span>27</span></button>
+        </div>
+        <small>Try the heart on this sample post.</small>
+      </div>
+    </article>
+  </div>
+  <template id="close-demo"><button type="button" class="close-demo" aria-label="Back to step">{% include "icon.html" with icon="plus" %}</button></template>
+</section>

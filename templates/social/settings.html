@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+<div class="box">
+  {% include "shell/person.html" with person=user %}
+  <div class="tools">
+    <a href="{% url 'edit_profile' %}">Edit profile</a>
+    <a href="{% url 'account_email' %}">Email</a>
+    {% if google_enabled %}<a href="{% url 'socialaccount_connections' %}">Google connection</a>{% endif %}
+    <a href="{% url 'account_change_password' %}">Password</a>
+    <a href="{% url 'mfa_index' %}">Two-factor authentication</a>
+    <a href="{% url 'usersessions_list' %}">Active sessions</a>
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit">{% include "icon.html" with icon="logout" %} Log out</button>
+    </form>
+  </div>
+</div>
+<h2>Privacy & notifications</h2>
+<form method="post" class="box preferences">
+  {% csrf_token %}{{ form.non_field_errors }}
+  {% for field in form %}
+    <label {% if field.field.widget.input_type == "checkbox" %}class="switch-row"{% endif %}>
+      {{ field.label }} {{ field }}
+    </label>{{ field.errors }}
+  {% endfor %}
+  <button class="btn small">Save settings</button>
+</form>
+{% if hidden_posts or hidden_comments %}
+<details class="box"><summary>Content under moderation</summary>
+  {% for item in hidden_posts %}{% include "social/appeal.html" with kind="post" %}{% endfor %}
+  {% for item in hidden_comments %}{% include "social/appeal.html" with kind="comment" %}{% endfor %}
+</details>
+{% endif %}
+{% for group in privacy_lists %}
+<details class="box"><summary>{{ group.label }}</summary>
+  {% for person in group.members %}
+    <form method="post" class="row between" action="{% url 'relationship' person.pk group.action %}">{% csrf_token %}
+      @{{ person.username }} <button class="pill">Remove</button>
+    </form>
+  {% empty %}<p>Empty</p>{% endfor %}
+</details>
+{% endfor %}
+<details class="box"><summary class="danger">Deactivate or delete account</summary>
+  <p>Deactivation hides your profile until a staff member restores it. Deletion permanently removes your account, posts and conversations. Confirm by typing your username.</p>
+  <form class="fields" method="post" action="{% url 'close_account' %}">{% csrf_token %}
+    <input required name="confirm" aria-label="Confirm username" autocomplete="off" placeholder="Username">
+    <button class="btn secondary" name="mode" value="deactivate">Deactivate</button>
+    <button class="btn danger" name="mode" value="delete">Delete permanently</button>
+  </form>
+</details>
+{% endblock %}

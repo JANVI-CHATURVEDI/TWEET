@@ -1,0 +1,5 @@
+{% extends "email/verification_code.html" %}
+{% load i18n %}
+{% block title %}{% include "account/email/login_code_subject.txt" %}{% endblock %}
+{% block heading %}{% include "account/email/login_code_subject.txt" %}{% endblock %}
+{% block instructions %}{% if reauthentication %}{% translate "Enter this code on the verification screen in Tweet to confirm your identity." %}{% else %}{% translate "Enter this code on the sign-in screen in Tweet." %}{% endif %}{% endblock %}

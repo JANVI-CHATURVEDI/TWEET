@@ -1,66 +1,45 @@
 {% extends "layout.html" %}
-{% load tweet_tags %}
-
+{% block title %}@{{ profile_user.username }}{% endblock %}
 {% block content %}
-
-<div class="max-w-2xl mx-auto mt-6">
-
-    <!-- Profile Header -->
-    <div class="bg-black p-6 rounded-xl">
-      
-        <!-- Avatar -->
-        {% if profile_user.profile.avatar %}
-            <img src="{{ profile_user.profile.avatar.url }}" 
-                 class="w-28 h-28 rounded-full border-4 border-gray-600">
-        {% endif %}
-      
-      <div class = "justify-between flex items-center">  
-        <!-- Username -->
-        <h2 class="text-xl font-bold mt-3 text-white">
-            {{ profile_user.username }}
-        </h2>
-
-        {% if request.user == profile_user %}
-            <a href="{% url 'edit_profile' %}"
-               class="bg-gray-700 px-3 py-1 rounded hover:bg-gray-600 text-white">
-               Edit Profile
-            </a>
-        {% endif %}
-      </div>  
-        
-
-        <!-- Bio -->
-        <p class="text-gray-400 mt-2">
-            {{ profile_user.profile.bio }}
-        </p>
-
-        <!-- Location -->
-        {% if profile_user.profile.location %}
-            <p class="text-gray-500 text-sm mt-1">
-                📍 {{ profile_user.profile.location }}
-            </p>
-        {% endif %}
-
-        <!-- Website -->
-        {% if profile_user.profile.website %}
-            🔗
-            <a href="{{ profile_user.profile.website }}" 
-               class="text-blue-400 hover:underline">
-             {{ profile_user.profile.website }}
-            </a>
-        {% endif %}
-
-    </div>
-
-    <!-- Tweets Section -->
-    <div class="mt-6 space-y-4">
-        {% for tweet in tweets %}
-            {% include "tweet_card.html" %}
-        {% empty %}
-            <p class="text-gray-500">No tweets yet.</p>
-        {% endfor %}
-    </div>
-
-</div>
-
+{% with person=profile_user %}
+<section class="profile">
+  {% load tweet_tags %}{% with cover=p.cover|profile_url %}{% if cover %}<img class="cover" src="{{ cover }}" alt="">{% endif %}{% endwith %}
+  <div class="row between">
+    {% include "avatar.html" %}
+    {% if user == person %}<a class="btn small secondary" href="{% url 'edit_profile' %}">Edit profile</a>
+    {% elif user.is_authenticated %}
+      {% if relation.accepted %}{% include "social/relation.html" with action="unfollow" label="Unfollow" %}
+      {% elif relation %}{% include "social/relation.html" with action="unfollow" label="Cancel request" %}
+      {% else %}{% include "social/relation.html" with action="follow" label="Follow" %}{% endif %}
+    {% else %}<a href="{% url 'login' %}?next={{ request.path }}" class="btn small">Log in to follow</a>{% endif %}
+  </div>
+  <h1>{{ p.display_name|default:person.username }}{% if p.verified %} <span class="link" title="Verified">✓</span>{% endif %}</h1>
+  <small>@{{ person.username }} · Joined {{ person.date_joined|date:"M Y" }}{% if p.private %} · Private{% endif %}</small>
+  {% if allowed %}
+    <p>{{ p.bio|linebreaksbr }}</p>
+    <div class="row muted">{{ p.location }} <a class="link" href="{{ p.website }}" rel="me noreferrer">{{ p.website }}</a></div>
+  {% endif %}
+  <div class="row"><b>{{ followers }}</b> followers <b>{{ following }}</b> following</div>
+  <div class="tools">
+    <button data-share="{{ request.path }}">Share</button>
+    {% if user.is_authenticated and user != person %}
+      <a href="/tweet/messages/{{ person.pk }}/">Message</a>
+      {% if muted %}{% include "social/relation.html" with action="unmute" label="Unmute" %}{% else %}{% include "social/relation.html" with action="mute" label="Mute" %}{% endif %}
+      {% if in_circle %}{% include "social/relation.html" with action="uncircle" label="Remove from circle" %}{% else %}{% include "social/relation.html" with action="circle" label="Add to circle" %}{% endif %}
+      {% include "social/relation.html" with action="block" label="Block" %}
+      <a href="{% url 'report' 'profile' person.pk %}">Report</a>
+    {% endif %}
+  </div>
+</section>
+{% if allowed %}
+  <div class="tabs">
+    <a href="?tab=posts" {% if tab == 'posts' %}aria-current="page"{% endif %}>Posts</a>
+    <a href="?tab=replies" {% if tab == 'replies' %}aria-current="page"{% endif %}>Replied to</a>
+    <a href="?tab=media" {% if tab == 'media' %}aria-current="page"{% endif %}>Media</a>
+    {% if user == person %}<a href="?tab=likes" {% if tab == 'likes' %}aria-current="page"{% endif %}>Likes</a>{% endif %}
+  </div>
+  {% if pinned %}<h2>Pinned</h2>{% include "tweet_card.html" with tweet=pinned %}{% endif %}
+  {% include "timeline.html" %}
+{% else %}<p class="box">This account is private. Only approved followers can see these posts.</p>{% endif %}
+{% endwith %}
 {% endblock %}

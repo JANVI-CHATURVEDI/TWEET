@@ -1,0 +1,3 @@
+{% load i18n tweet_tags %}
+{% if reauthentication %}{% verifying_account_deletion request as deleting %}{% endif %}
+{% if deleting %}{% blocktranslate %}A verification code for account deletion has been sent to {{ recipient }}.{% endblocktranslate %}{% else %}{% blocktranslate %}A sign-in code has been sent to {{ recipient }}.{% endblocktranslate %}{% endif %}
