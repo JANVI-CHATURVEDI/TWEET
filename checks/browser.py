@@ -183,7 +183,8 @@ class BrowserTests(StaticLiveServerTestCase):
                 page.get_by_role("button", name="Add a poll", exact=True).click()
                 page.get_by_label("First choice").fill("Day")
                 page.get_by_label("Second choice").fill("Night")
-                page.locator(".composer button[type=submit]").click()
+                with page.expect_event("domcontentloaded"):
+                    page.locator(".composer button[type=submit]").click()
                 post = page.locator("article.post").filter(has_text=text)
                 expect(post.locator(".avatar")).to_have_css("background-color", rose)
                 menu = post.locator(".options")
@@ -191,7 +192,7 @@ class BrowserTests(StaticLiveServerTestCase):
                 actions.click()
                 expect(post.get_by_role("button", name="Copy link")).to_be_visible()
                 expect(post.get_by_role("link", name="Add update")).to_be_visible()
-                page.keyboard.press("Escape")
+                actions.press("Escape")
                 expect(actions).to_be_focused()
                 expect(menu.locator(":scope > div")).to_have_css("display", "none")
                 expect(post.get_by_role("button", name="Day", exact=False)).to_be_visible()
